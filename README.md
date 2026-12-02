@@ -50,6 +50,7 @@ The browser tests use Python Playwright (`pip install playwright`, then `playwri
 - `python3 tests/ui_week.py` plays a full week at phone and laptop sizes.
 - `python3 tests/ui_late.py` covers Day 5 licenses, Nib's back room and the Day 7 morning, using generated saves.
 - `python3 tests/ui_fit.py` checks that the desk never needs scrolling, across 66 sellers and six screen sizes.
+- `python3 tests/ui_ios_home_screen.py` checks the status bar, counter and rulebook with simulated iPhone safe areas and rotation.
 - `python3 tests/ui_uniques.py` searches the register, buys and resumes a unique, sells it to the caravan and identifies a forged six-power item on phone and desktop.
 
 ## Hosting on GitHub Pages

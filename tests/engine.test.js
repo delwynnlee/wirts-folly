@@ -1,8 +1,8 @@
 const fs=require("fs");
 // node tests/engine.test.js [path/to/index.html]
 const src=fs.readFileSync(process.argv[2]||require("path").join(__dirname,"..","index.html"),"utf8");
-const script=src.split("<script>")[1].split("</script>")[0];
-try{new Function(script);console.log("whole script parses: ok")}catch(e){console.log("SYNTAX ERROR",e.message);process.exit(1)}
+for(const [,script] of src.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(script);
+console.log("inline scripts parse: ok");
 const eng=require("./engine-source")(process.argv[2]);
 const E={};
 new Function("E",eng+";Object.assign(E,{genuine,check,make,queue,act,settle,review,arrive,morning,appr,raidRisk,TAKE,RENT,rng,iname});")(E);

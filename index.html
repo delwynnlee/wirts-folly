@@ -6,13 +6,22 @@
 <title>Wirt’s Folly · Tristram</title>
 <meta name="description" content="Work Wirt’s counter on the edge of Tristram. Appraise cathedral loot, catch forgeries, and earn the rent in a seven-night Diablo I fan game.">
 <meta name="theme-color" content="#100f0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+if (navigator.standalone === true) document.documentElement.classList.add("ios-home-screen");
+</script>
 <link rel="icon" href="img/shop-sigil.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="preload" as="image" href="img/tristram.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/logo.webp">
 <style>
 /* Wirt’s counter at the edge of Tristram. The stage and inspection desk share one viewport. */
-:root{color-scheme:dark;--ink:#e5ddce;--dim:#c0b4a1;--brass:#ad9066;--pi:#261e18;--magic:#a6b8e3;--good:#a5c7a0;--bad:#e09381;--amber:#d6b781}
+:root{
+ color-scheme:dark;--ink:#e5ddce;--dim:#c0b4a1;--brass:#ad9066;--pi:#261e18;--magic:#a6b8e3;--good:#a5c7a0;--bad:#e09381;--amber:#d6b781;
+ --game-top-inset:env(safe-area-inset-top,0px)
+}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#0a0706}
 body{color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -39,6 +48,14 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes shake{15%{transform:translate(-8px,3px)}30%{transform:translate(7px,-3px)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-1px)}80%{transform:translate(-2px,1px)}}
 #game.t .hud{display:none}
 
+/* WebKit samples a fixed, opaque box at the top edge for the Home Screen status bar.
+   Keep it taller than 10px even when iOS has already reserved the notch outside the viewport. */
+.system-status-bar{display:none}
+.ios-home-screen{--system-bar-height:max(12px,env(safe-area-inset-top,0px));--game-top-inset:0px}
+.ios-home-screen .system-status-bar{display:block;position:fixed;inset:0 0 auto;height:var(--system-bar-height);z-index:100;background:#100f0e;pointer-events:none}
+.ios-home-screen body{height:100dvh;padding-top:var(--system-bar-height)}
+.ios-home-screen #game{height:100%}
+
 /* buttons: carved, metal-rimmed */
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px;border:1px solid #75654e;border-radius:1px;background:linear-gradient(155deg,#37332d,#201e1c 70%);color:#ece0c8;font:700 16px/1.15 Cinzel,Georgia,serif;text-shadow:0 1px 2px #000;box-shadow:inset 0 0 0 2px #151311,inset 0 0 0 3px #85745544,0 3px 8px #0009;transition:transform .08s,filter .15s}
 .btn:hover{filter:brightness(1.2)}
@@ -51,7 +68,7 @@ img{-webkit-user-drag:none;user-select:none}
 .metal{background:linear-gradient(#eee5cf,#c8b493 45%,#a68c66 55%,#d8c19a 78%,#ac9070);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #0008)}
 
 /* status strip */
-.hud{position:relative;z-index:30;display:flex;align-items:center;gap:8px;padding:6px max(10px,2vw);padding-top:max(6px,env(safe-area-inset-top));background:linear-gradient(#000c,#000a),url(img/t-wood.webp) center/420px,#1a100b;box-shadow:0 2px 0 #7a5a2e,0 3px 0 #0a0605,0 8px 20px #000e}
+.hud{position:relative;z-index:30;display:flex;align-items:center;gap:8px;padding:6px max(10px,2vw);padding-top:max(6px,var(--game-top-inset));background:linear-gradient(#000c,#000a),url(img/t-wood.webp) center/420px,#1a100b;box-shadow:0 2px 0 #7a5a2e,0 3px 0 #0a0605,0 8px 20px #000e}
 .hud-brand{display:flex;align-items:center;gap:10px;margin-right:auto;padding:2px 0;border:0;background:transparent;color:#dfceb1;font:600 20px/1 Cinzel,Georgia,serif;letter-spacing:.035em}.hud-brand img{width:24px;height:32px}.hud-brand:hover{color:#ffedc9}
 .rrow{display:flex;align-items:center;justify-content:flex-end;gap:7px}
 .res{position:relative;display:inline-flex;align-items:center;gap:5px;height:42px;padding:0 13px 0 5px;border:0;border-radius:2px;background:linear-gradient(#2a2823,#161513);box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 3px 8px #000e,0 1px 0 #ffffff12;color:#f7e6c2;font:700 16px/1 Cinzel,Georgia,serif;white-space:nowrap}
@@ -217,7 +234,7 @@ img{-webkit-user-drag:none;user-select:none}
 .idle{margin:auto;padding:20px;color:#dcc9a6b3;font:italic 17px "IM Fell English",Georgia,serif;text-align:center;text-shadow:0 1px 2px #000}
 
 /* overlays */
-#ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#090a0980,#070807c4)}
+#ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:max(24px,var(--game-top-inset)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#090a0980,#070807c4)}
 #ov:empty{display:none}
 #ov.anim{animation:ovin .35s ease-out}
 #ov.anim .panel{animation:panelin .5s cubic-bezier(.2,.9,.3,1.15)}
@@ -446,7 +463,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.07)}}
 #coach{position:absolute;z-index:60;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"f h" "f t" "f x" "f o";column-gap:14px;row-gap:5px;align-items:start;width:min(calc(100% - 24px),600px);margin:0 auto;padding:6px 10px;border:16px solid transparent;border-image:url(img/frame.webp) 100 / 44px / 17px stretch;background:radial-gradient(120% 100% at 0% 0%,#2d2b25,#181918 70%) border-box;box-shadow:0 18px 44px #000e;color:var(--ink)}
 #coach[hidden]{display:none}
-#coach.top{bottom:auto;top:max(10px,env(safe-area-inset-top))}
+#coach.top{bottom:auto;top:max(10px,var(--game-top-inset))}
 #coach.cin{animation:cin .35s ease-out}
 #coach.cshake{animation:cshake .42s}
 @keyframes cin{from{opacity:0;transform:translateY(10px)}}
@@ -475,6 +492,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>
 <body>
+<div class="system-status-bar" aria-hidden="true"></div>
 <div id="game" class="t">
 <header class="hud" id="hud"></header>
 <section class="stage" id="stage" aria-label="Wirt’s stall in Tristram"><img class="bg" src="img/shop.webp" alt=""><div id="spr"></div><div class="glow"></div><div class="dust" id="dust"></div><div id="sto"></div></section>
@@ -958,8 +976,8 @@ function overlay(){
  if(S.ph=="end"){const E={paid:["You made rent",`Wirt pockets the rent. His stall stays open another week, with ${gp(S.till)} left after rent.`],evicted:["The caravan claims the stall",`Rent was ${gp(RENT)} and the till held ${gp(S.till)}.`],suspended:["License suspended","Three citations in one week. The caravan strikes Wirt’s stall from its rolls."]}[S.end];
   return["end",`<article class="panel iron endcard" role="dialog" aria-label="End of the week"><h2 class="metal">${E[0]}</h2><p>${E[1]}</p><div class="rankbox">${MEDAL}<div><p style="color:var(--dim)">Your rank</p><p class="rank metal">${rankOf()}</p></div></div><div class="figs"><div>Till<b>${gp(S.till)}</b></div><div>Bounties<b>${gp(S.st.bounty)}</b></div><div>Crooks caught<b>${S.st.caught}</b></div><div>Best streak<b>${S.best}</b></div><div>Caravan orders<b>${S.st.orders} of 7</b></div><div>Seized from you<b>${S.st.seized}</b></div><div>Wrong reports<b>${S.st.wrong}</b></div><div>Back-room deals<b>${S.st.back}</b></div></div><div class="two"><button class="btn gold" data-a="copy">${S.copied?"Copied":"Copy your week"}</button><button class="btn" data-a="restart">${I("door")}Play again</button></div></article>`]}
  return["",""]}
-function burst(v){const g=$(".gold-res"),src=$(".tip")||$("#desk");if(!g||!src)return;const a=(v>0?src:g).getBoundingClientRect(),b=(v>0?g:src).getBoundingClientRect(),L=$("#fxl"),n=Math.min(12,3+Math.round(Math.abs(v)/70));
- for(let i=0;i<n;i++){const c=document.createElement("img");c.src="img/u-coins2.webp";c.alt="";c.className="coin";const x0=a.left+a.width/2+(Math.random()-.5)*80,y0=a.top+a.height/2+(Math.random()-.5)*40,dx=b.left+b.width/2-x0,dy=b.top+b.height/2-y0;c.style.left=x0-15+"px";c.style.top=y0-15+"px";L.appendChild(c);
+function burst(v){const g=$(".gold-res"),src=$(".tip")||$("#desk");if(!g||!src)return;const a=(v>0?src:g).getBoundingClientRect(),b=(v>0?g:src).getBoundingClientRect(),L=$("#fxl"),origin=L.getBoundingClientRect(),n=Math.min(12,3+Math.round(Math.abs(v)/70));
+ for(let i=0;i<n;i++){const c=document.createElement("img");c.src="img/u-coins2.webp";c.alt="";c.className="coin";const x0=a.left+a.width/2+(Math.random()-.5)*80,y0=a.top+a.height/2+(Math.random()-.5)*40,dx=b.left+b.width/2-x0,dy=b.top+b.height/2-y0;c.style.left=x0-origin.left-15+"px";c.style.top=y0-origin.top-15+"px";L.appendChild(c);
   const an=c.animate([{transform:"translate(0,0) scale(.4) rotate(0deg)",opacity:0},{transform:`translate(${dx*.25+(Math.random()-.5)*60}px,${dy*.25-80}px) scale(1) rotate(180deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.5) rotate(360deg)`,opacity:.9}],{duration:800,delay:i*55,easing:"cubic-bezier(.3,.1,.3,1)",fill:"both"});an.onfinish=()=>c.remove()}}
 function cine(t){const e=document.createElement("div");e.className="cine";e.innerHTML=`<span class="metal">${esc(t)}</span>`;$("#fxl").appendChild(e);setTimeout(()=>e.remove(),2000)}
 function count(){cancelAnimationFrame(raf);const from=shown==null?S.till:shown,to=S.till;if(from==to||still()){shown=to;return}const t0=performance.now();
