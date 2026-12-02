@@ -81,33 +81,45 @@ const MidnightAuction = (() => {
       save();
     }
   }
+  const returnValue = lot => round(lot.quote * qualities[lot.quality].rate);
+  function takeTurn(sale, action) {
+    const lot = sale.lots[sale.index];
+    if (!lot) return;
+    if (action === 'next' && lot.result) {
+      sale.index++;
+      if (sale.index === sale.lots.length) sale.best = Math.max(Number(sale.best) || 0, sale.purse);
+      return 'auction-bid';
+    }
+    if (lot.result) return;
+    if (action === 'test' && !lot.tested && sale.purse >= 20) {
+      lot.tested = true;
+      sale.purse -= 20;
+      return 'auction-test';
+    }
+    if (action === 'pass') {
+      lot.result = {won:false, paid:0};
+      return 'auction-pass';
+    }
+    const bid = lot.price + 15;
+    if (action !== 'bid' || sale.purse < bid) return;
+    if (bid >= lot.limit) {
+      sale.purse += returnValue(lot) - bid;
+      lot.result = {won:true, paid:bid};
+      return 'auction-sold';
+    }
+    const jump = lot.rival === 0 ? 5 : lot.rival === 2 ? 20 : lot.raises === 0 ? 35 : 10;
+    lot.price = Math.min(bid + jump, lot.limit);
+    lot.raises++;
+    return 'auction-bid';
+  }
   function apply(action){
     if(!run)return;
     if(run.index===5){
       if(action==='again'){newSale();return 'auction-bid'}
       return;
     }
-    const lot=run.lots[run.index];
-    let cue;
-    if(action==='next' && lot.result){
-      run.index++;if(run.index===5){best=Math.max(best,run.purse);run.best=best}
-      cue='auction-bid';
-    }else if(!lot.result){
-      if(action==='test'&&!lot.tested&&run.purse>=20){lot.tested=true;run.purse-=20;cue='auction-test'}
-      else if(action==='pass'){lot.result={won:false,paid:0};cue='auction-pass'}
-      else if(action==='bid'&&run.purse>=lot.price+15){
-        const bid=lot.price+15;
-        if(bid>=lot.limit){
-          run.purse+=round(lot.quote*qualities[lot.quality].rate)-bid;
-          lot.result={won:true,paid:bid};cue='auction-sold';
-        }else{
-          const jump=lot.rival===0?5:lot.rival===2?20:lot.raises===0?35:10;
-          lot.price=Math.min(bid+jump,lot.limit);
-          lot.raises++;cue='auction-bid';
-        }
-      }
-    }
-    if(cue)save();
+    const cue = takeTurn(run, action);
+    if(cue) {best = Number(run.best) || 0; save()}
     return cue;
   }
   const button=(a,label,style='',disabled=false)=>`<button class="btn ${style}" data-a="auction-${a}" ${disabled?'disabled':''}>${label}</button>`;
@@ -138,5 +150,5 @@ const MidnightAuction = (() => {
     }
     return ['auction',`<article class="auction-room" aria-label="Midnight auction"><header><div><p class="ac-label">The back room</p><h1>Midnight Auction</h1></div><button class="guide-control" data-a="auction-close">Leave auction</button></header><div class="auction-strip"><span>Five lots · Opening purse 300g</span><strong>Purse &nbsp; ${gold(run.purse)}</strong></div>${body}</article>`];
   }
-  return {open,apply,screen};
+  return {open,apply,screen,takeTurn,returnValue};
 })();

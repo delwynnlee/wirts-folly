@@ -8,11 +8,11 @@ The caravan pays for clean goods at dusk. You have seven nights to earn 3,000 go
 
 Open `index.html` in a browser, or serve the directory with `python3 -m http.server`. All artwork and fonts are included in the checkout.
 
-Choose **Learn the trade** for a guided practice day with Wirt, or **Begin the week** to open the stall. The **Rulebook** button or **B** opens the rules, Cain’s Codex and your Ledger. Press **Escape** to close the book.
+Choose **Learn the trade** to practice at Wirt’s counter, inspect a relic at Cain’s workbench, fulfill a town promise, bid at Midnight Auction, or explore charters and the Chronicle. Choose any lesson in any order. **Begin campaign** opens the seven-night story. The **Rulebook** button or **B** opens the rules, Cain’s Codex and your Ledger. Press **Escape** to close the book.
 
 Choose **Unique items** on the title screen to browse all 90 uniques from the original Diablo. At the counter, tap a gold item name to see its recorded powers and Wirt’s appraisal. A real Butcher’s Cleaver has +10 Strength, deals 4–24 damage and has a maximum durability of 10. Starting on Day 2, a forger may offer a familiar relic with the wrong inscription. Report it and select the offending line to earn the bounty.
 
-Progress saves in your browser under `fence-demo-2`, the same key used by the original game. Practice uses its own till and restores your week when you leave. Saves belong to the browser and site address where you played.
+Progress saves in your browser under `fence-demo-2`, the same key used by the original game. Practice uses a separate till and auction purse. Completed lessons are marked in the lesson menu. Saves belong to the browser and site address where you played.
 
 ## The rules
 
@@ -31,7 +31,7 @@ The full design, with every table, formula and balance result, is in [docs/DESIG
 
 ## Layout
 
-- `index.html` holds the game engine, interface and tutorial. The engine sits between the `/*ENGINE*/` and `/*END*/` markers.
+- `index.html` holds the game engine, interface and original counter lesson. The apprenticeship menu and its four additional lessons live in the `training*.js` files. The engine sits between the `/*ENGINE*/` and `/*END*/` markers.
 - `unique-items.js` contains the 90 classic item records. Each has a matching inventory painting in `img/uniques/`.
 - `img/` contains the title illustration, the stall, Wirt and the visiting traders, equipment and interface art.
 - `fonts/` contains the typefaces and their licenses.

@@ -1,6 +1,6 @@
-"""Plays the whole tutorial like a player, probes wrong moves, and checks the real save survives."""
+"""Play the counter tutorial and four practice drills with a returning player’s saved week."""
 import argparse, json, os, subprocess, sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHROME = os.environ.get("CHROME") or None  # set CHROME=/path/to/chrome to use a system browser
@@ -37,21 +37,102 @@ def target(at):
     return TSEL.get(at, f'.tip [data-f="{at}"]')
 
 
+def persistent_state(pg):
+    campaign = json.loads(pg.evaluate("localStorage.getItem('fence-demo-2')"))
+    # Opening menus updates presentation flags. Compare every part of the trading week.
+    for field in ("ui", "anim", "cine", "fx", "shake", "bub", "copied", "sure", "charterSealed"):
+        campaign.pop(field, None)
+    return {
+        "campaign": campaign,
+        "auction": pg.evaluate("localStorage.getItem('wirt-midnight-auction-1')"),
+        "chronicle": pg.evaluate("localStorage.getItem('wirts-folly-chronicle-1')"),
+    }
+
+
+def open_school(pg):
+    vis(pg, "[data-a=tlearn]").click()
+    expect(vis(pg, "[data-a=lesson]")).to_have_count(5)
+
+
+def enter_lesson(pg, lesson):
+    vis(pg, f"[data-a=lesson][data-k={lesson}]").click()
+
+
+def move(pg, command, value=None):
+    selector = f'[data-a=drill][data-do="{command}"]'
+    if value is not None:
+        selector += f'[data-value="{value}"]'
+    vis(pg, selector).click()
+
+
+def play_auction_drill(pg):
+    for command in ("bid", "test", "bid"):
+        move(pg, command)
+    expect(vis(pg, ".drill-result")).to_contain_text("+25g")
+    move(pg, "next")
+    for lot in range(2, 6):
+        expect(vis(pg, ".drill-card")).to_contain_text(f"Lot {lot} of 5")
+        move(pg, "pass")
+        move(pg, "next")
+    expect(vis(pg, ".drill-card")).to_contain_text("325g")
+    move(pg, "finish")
+
+
+def practice_drills(pg, before, out, tag):
+    def finish(lesson):
+        expect(vis(pg, ".training-finish")).to_be_visible()
+        pg.screenshot(path=f"{out}/{tag}-drill-{lesson}.png")
+        vis(pg, "[data-a=lessons]").last.click()
+        expect(vis(pg, "[data-a=lesson]")).to_have_count(5)
+        expect(vis(pg, f"[data-a=lesson][data-k={lesson}] [aria-label=Completed]")).to_be_visible()
+        assert persistent_state(pg) == before, f"{tag}: {lesson} changed the real game"
+
+    enter_lesson(pg, "bench")
+    move(pg, "read-name")
+    move(pg, "gauge")
+    expect(vis(pg, "[role=status]")).to_contain_text("witchlight")
+    for command in ("flame", "clear", "read-ledger", "seal", "fault", "report", "power"):
+        move(pg, command)
+    expect(vis(pg, "[role=status]")).to_contain_text("copied mark")
+    move(pg, "mark")
+    expect(vis(pg, ".drill-result")).to_contain_text("30g")
+    finish("bench")
+
+    enter_lesson(pg, "campaign")
+    for command in ("inn", "report", "ship", "witness", "cain"):
+        move(pg, command)
+    expect(vis(pg, ".drill-result")).to_contain_text("evidence")
+    finish("campaign")
+
+    enter_lesson(pg, "chronicle")
+    move(pg, "terms", "nightmare")
+    move(pg, "balance", "220")
+    expect(vis(pg, ".drill-note")).to_contain_text("upkeep")
+    move(pg, "balance", "75")
+    for page in ("weeks", "relics", "seals"):
+        move(pg, "file", page)
+    finish("chronicle")
+
+    enter_lesson(pg, "auction")
+    play_auction_drill(pg)
+    finish("auction")
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     for spec in sizes:
         dims, tag = spec.split(":")
         w, h = map(int, dims.split("x"))
-        pg = b.new_page(viewport={"width": w, "height": h})
+        pg = b.new_page(viewport={"width": w, "height": h}, reduced_motion="reduce")
         pg.on("pageerror", lambda e, tag=tag: errors.append(f"{tag}: {e}"))
         pg.on("console", lambda m, tag=tag: errors.append(f"{tag} console: {m.text}") if m.type == "error" and "fonts" not in m.text else None)
-        # first visit: no save, tutorial not done -> Learn the trade is the main button
-        pg.goto("file://" + page_path)
+        # First visit exposes both the campaign and the school.
+        pg.goto(os.environ.get("GAME_URL", "file://" + page_path))
         pg.evaluate("localStorage.clear()")
         pg.reload()
         pg.wait_for_timeout(1400)
-        if not vis(pg, ".btn.gold[data-a=tlearn]").count():
-            fails.append(f"{tag}: Learn the trade is not the main button on a first visit")
+        expect(vis(pg, "[data-a=tlearn]")).to_be_visible()
+        expect(vis(pg, "[data-a=continue]")).to_contain_text("Begin campaign")
         pg.screenshot(path=f"{out}/{tag}-t00-title.png")
         # Title controls work before opening the stall and remember the sound setting.
         pg.get_by_role("heading", name="Wirt’s Folly").wait_for()
@@ -73,8 +154,24 @@ with sync_playwright() as p:
         pg.evaluate("s=>localStorage.setItem('fence-demo-2',s)", real)
         pg.reload()
         pg.wait_for_timeout(1200)
-        vis(pg, "[data-a=tlearn]").click()
-        pg.wait_for_timeout(2300)
+        # Reserve a real auction lot and remember its paid loupe before entering practice.
+        vis(pg, "[data-a=auction]").click()
+        vis(pg, "[data-a=auction-test]").click()
+        vis(pg, "[data-a=auction-close]").click()
+        before = persistent_state(pg)
+        assert before["auction"] and before["chronicle"]
+        open_school(pg)
+        enter_lesson(pg, "auction")
+        move(pg, "bid")
+        vis(pg, "[data-a=training-close]").click()
+        expect(vis(pg, ".titlecard [data-a=continue]")).to_contain_text("Day 3")
+        assert persistent_state(pg) == before, f"{tag}: abandoning a drill changed a live save"
+        open_school(pg)
+        expect(vis(pg, "[data-a=lesson] [aria-label=Completed]")).to_have_count(0)
+        pg.screenshot(path=f"{out}/{tag}-school.png")
+        practice_drills(pg, before, out, tag)
+        enter_lesson(pg, "counter")
+        pg.wait_for_timeout(300)
         pg.get_by_role("img", name="Wirt", exact=True).wait_for()
         if vis(pg, "#coach .chead b").inner_text() != "Wirt":
             fails.append(f"{tag}: the practice day has the wrong shopkeeper")
@@ -87,7 +184,7 @@ with sync_playwright() as p:
                 break
             step, wait, at = int(st["step"]), st["wait"], st["at"]
             if step in shots and step not in seen:
-                pg.wait_for_timeout(650)
+                pg.wait_for_timeout(80)
                 pg.screenshot(path=f"{out}/{tag}-t{step:02d}-{shots[step]}.png")
             seen.add(step)
             # wrong-move probes
@@ -133,7 +230,7 @@ with sync_playwright() as p:
                 vis(pg, "[data-a=deal]").click()
             else:
                 vis(pg, f"[data-a={wait}]").click()
-            pg.wait_for_timeout(160)
+            pg.wait_for_timeout(40)
             s2 = coach(pg)
             if s2 and int(s2["step"]) == step:
                 fails.append(f"{tag}: step {step} ({wait} at {at}) did not advance")
@@ -145,20 +242,23 @@ with sync_playwright() as p:
             fails.append(f"{tag}: real save changed: day {saved['day']} tut {saved.get('tut')}")
         if pg.evaluate("localStorage.getItem('fence-tut')") != "1":
             fails.append(f"{tag}: tutorial completion flag not set")
-        if not vis(pg, "[data-a=open]").count():
-            fails.append(f"{tag}: after the tutorial the Day 3 notice is not showing")
+        expect(vis(pg, "[data-a=vow]")).to_have_count(2)
+        assert persistent_state(pg) == before, f"{tag}: practice changed the real week, auction or Chronicle"
         print(tag, "steps seen", len(seen), "max step", max(seen), "| probes", probes, "| scrollWidth", pg.evaluate("document.documentElement.scrollWidth"))
         # skip from the middle returns to the title with the save intact
-        if not vis(pg, "[data-a=open]").count():
-            pg.close()
-            continue
-        vis(pg, "[data-a=open]").click(); pg.wait_for_timeout(200)
+        vis(pg, "[data-a=vow]").last.click()
+        vis(pg, "[data-a=open]").click()
+        progressed = persistent_state(pg)
         vis(pg, "[data-a=book]").click(); pg.wait_for_timeout(300)
-        vis(pg, "[data-a=tlearn]").click(); pg.wait_for_timeout(2200)
+        open_school(pg)
+        enter_lesson(pg, "counter")
         vis(pg, "#coach [data-a=tnext]").click(); pg.wait_for_timeout(200)
         vis(pg, "[data-a=tskip]").click(); pg.wait_for_timeout(600)
-        if not vis(pg, ".titlecard").count() or "Continue Day 3" not in vis(pg, ".titlecard").inner_text():
-            fails.append(f"{tag}: skipping did not return to the title with Continue Day 3")
+        expect(vis(pg, ".titlecard [data-a=continue]")).to_contain_text("Day 3")
+        assert persistent_state(pg) == progressed, f"{tag}: skipping changed the real game"
+        pg.reload()
+        open_school(pg)
+        expect(vis(pg, "[data-a=lesson] [aria-label=Completed]")).to_have_count(5)
         pg.close()
     b.close()
 print("errors:", errors or "none")
