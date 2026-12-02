@@ -25,11 +25,14 @@ Progress saves in your browser (localStorage key `fence-demo-2`). The tutorial n
 
 Report a fake and point at the part that breaks the rule (the tell) to earn a bounty: 60g, or 100g for stolen goods. Catches in a row multiply the bounty, up to ×3. Each night the Guild caravan pays the full appraisal (the base's value plus each word's value) for clean goods. The Assessor seizes anything dirty and gives you a citation, and three citations close your counter. From Day 5, Nib buys items out the back for 60% of the appraisal, with no audit, but every item he takes raises the risk of a raid.
 
+The full design, with every table, formula and balance result, is in [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Layout
 
 - `index.html` holds the whole game. The engine sits between the `/*ENGINE*/` and `/*END*/` markers: items, sellers, rule checks and the nightly settlement. The interface and the tutorial come after it.
 - `img/` holds the painted art as WebP: the shop, seller portraits, item icons and UI pieces.
 - `tests/` holds the engine checks and the browser playthroughs.
+- `docs/DESIGN.md` is the design document.
 
 ## Tests
 
