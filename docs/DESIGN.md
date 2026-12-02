@@ -1,14 +1,14 @@
-# The Fence: design document
+# Wirt’s Folly
 
 This document describes the game as built in this repository. Every number comes from the engine in `index.html`; the data tables were generated from it. Last updated 2 December 2026.
 
 ## 1. Pitch
 
-You run the buy counter in Marrowgate, a town built on a dungeon. Delvers bring up magic items and you buy them. Each night the Guild caravan pays the full appraisal for anything clean. Forgers, copiers and thieves try to sell you fakes, and the law you check them against is a fixed set of item rules in the style of Diablo (1996): names built from a prefix, a base and a suffix, values inside ranges, words found only below certain depths, and durability that tells the truth.
+Wirt runs a stall on the outskirts of Tristram. You work his buy counter while adventurers bring up magic items from the cathedral and the catacombs beneath it. Each night the caravan pays the full appraisal for anything clean. Forgers, copiers and thieves try to sell you fakes, and the law you check them against is a fixed set of item rules in the style of Diablo (1996): names built from a prefix, a base and a suffix, values inside ranges, words found only below certain depths, and durability that tells the truth.
 
 It is a document-inspection game, closer to Papers, Please than to a dungeon crawler. You never fight anything. You read.
 
-A week is seven days. Each morning adds one rule, and after Day 7 the rent is due: 3,000g.
+A week is seven days. The first six mornings each add one rule, and after Day 7 the rent is due: 3,000g.
 
 ## 2. Pillars
 
@@ -28,7 +28,7 @@ Title ─▶ Morning notice ─▶ Counter: 4–7 sellers ─▶ Night: shelf an
 After Day 7: rent of 3,000g ─▶ end screen and rank
 ```
 
-- **Morning.** The Guild notice gives the day's new rule, a line of town news and the day's Guild order, a bonus for meeting a target.
+- **Morning.** The caravan posts the day’s rule, news from Tristram and a standing offer for meeting the day’s target.
 - **Counter.** Sellers arrive one at a time. For each you can look things up, then buy, haggle, refuse or report.
 - **Night.** Everything you bought sits on the shelf. From Day 5 you can send any item to Nib's back room instead of the caravan. Then you settle the night.
 - **The Crier.** The nightly paper gives a headline, the night's results and a review of every seller, showing what you did, what the item really was, and whether your call was right.
@@ -142,7 +142,7 @@ Two of these cases are legal but still bad buys, and they exist to teach that no
 
 ### 6.2 Who comes when
 
-| Day | New rule | Sellers | Set pieces | Guild order |
+| Day | New rule | Sellers | Set pieces | Caravan order |
 | ---: | --- | --- | --- | --- |
 | 1 | Known goods | 4: honest ×2, desperate, forger | | Buy 2 clean items (+80g) |
 | 2 | Name matches nature | 5: honest ×2, desperate, forger ×2 | | Name 1 tell (+80g) |
@@ -204,7 +204,7 @@ A raid loses every back-room item, costs a 200g fine and a citation, and sets he
 ### 8.3 Upkeep, orders and citations
 
 - **Upkeep** is 100g a night.
-- **Guild orders** are listed in the table in 6.2. Margin counts clean caravan sales only, as appraisal minus price. A mistake is a fine, a half bounty, a seizure, or a buy for more than the appraisal.
+- **Caravan orders** are listed in the table in 6.2. Margin counts clean caravan sales only, as appraisal minus price. A mistake is a fine, a half bounty, a seizure, or a buy for more than the appraisal.
 - **Citations**: the third one ends the week at once.
 
 ### 8.4 Rent and endings
@@ -217,8 +217,8 @@ You start with 300g. After the Day 7 settlement the rent of 3,000g is due.
 | Rent unpaid | Gutter pawn |
 | Rent paid, under 700g left | Back-alley broker |
 | Rent paid, 700g or more left | Licensed fence |
-| Rent paid, 1,800g or more left | Guild darling |
-| Rent paid, 3,000g or more left | Legend of Marrowgate |
+| Rent paid, 1,800g or more left | Wirt’s right hand |
+| Rent paid, 3,000g or more left | Legend of Tristram |
 
 ## 9. Balance
 
@@ -236,7 +236,7 @@ The targets: a careful player should usually make rent, an average player about 
 
 ## 10. Tutorial
 
-The tutorial is a guided practice day with **Old Vell**, the woman who ran the counter for forty winters. The title screen offers it first to new players, and the book offers it again at any time.
+The tutorial is a guided practice day with **Wirt**, Tristram’s peg-legged boy merchant. The title screen offers it first to new players, and the book offers it again at any time.
 
 ### 10.1 Principles
 
@@ -261,7 +261,7 @@ The tutorial is a guided practice day with **Old Vell**, the woman who ran the c
 
 ### 10.3 How it works
 
-The script has 58 steps. Each is either a note with a **Next** button or a move to make, marked **Your move**. A spotlight dims the screen around the thing being taught. Old Vell's panel moves to the half of the screen away from the spotlight, or to the side of the shop on wide screens. Looking things up and opening the book are always allowed. Only the move being taught advances the lesson. Internally the practice day runs as Day 5, so all six rules and licenses are active.
+The script has 58 steps. Each is either a note with a **Next** button or a move to make, marked **Your move**. A spotlight dims the screen around the thing being taught. Wirt’s panel moves to the half of the screen away from the spotlight, or to the side of the shop on wide screens. Looking things up and opening the book are always allowed. Only the move being taught advances the lesson. Internally the practice day runs as Day 5, so all six rules and licenses are active.
 
 ## 11. Presentation
 
@@ -269,19 +269,21 @@ The script has 58 steps. Each is either a note with a **Next** button or a move 
 
 The game is one fixed, full-screen view with no page scrolling:
 
-- **Status strip.** The logo on wide screens, then the day, the till (which counts up), citations as three wax seals, heat from Day 5 and the streak. The book button sits in the strip, or on phones in the top-right corner of the shop.
-- **Stage.** The painted shop is composed so its counter line meets the desk. The seller stands behind the counter with a speech bubble and a brass nameplate. When someone is caught, the Watch sergeant steps in.
+- **Status strip.** The shop name on wide screens, then the day, the till (which counts up), citations as three wax seals, heat from Day 5 and the streak. The book button sits in the strip, or on phones in the top-right corner of the shop.
+- **Stage.** The painted shop is composed so its counter line meets the desk. The seller stands behind the counter with a speech bubble and a dark iron nameplate. When someone is caught, the Watch sergeant steps in.
 - **Desk.** An oak desk holding the framed item card, the Codex note and the actions. On phones the actions dock at the bottom within thumb reach. On wide screens the desk splits into three columns: license and notes, the item, and the actions.
 
-The split between stage and desk adapts to the screen shape. Tall phones give the stage about 40%, short phones about 31% and landscape screens 52%. A fit test checks that the desk never needs scrolling across 66 sellers and six screen sizes.
+The split between stage and desk adapts to the screen shape. Tall phones give the stage roughly 35–40% of the space below the status strip. Short phones use 27–31%, and desktop landscape screens use 52%. A fit test checks that the desk never needs scrolling across 66 sellers and six screen sizes.
 
 ### 11.2 Art
 
-Painted dark fantasy, generated with OpenAI's image model through OpenRouter, about $1 in all. The set is the shop, 21 character portraits, 11 item icons, 12 interface icons, an ornate frame, the logo, and parchment and wood textures. Characters were painted on green screens, keyed by green dominance with despill and largest-shape cleanup, then saved as WebP. Altogether the art is 1.5 MB.
+The menu shows Wirt at his stall with his wooden leg and a coin held to the lantern. Its wordmark is separately painted so the scene can be recomposed for portrait displays. At the counter, transparent character sprites stand against an empty moonlit square, with a clear sightline to the cathedral. Wirt appears as the tutor, on the first morning, at the closing counter, and when the rent is paid.
+
+The art set includes the title and shop scenes, Wirt and twenty visitors, eleven equipment sprites, twelve interface objects, an iron frame and weathered oak and vellum textures. Runtime raster artwork is served as WebP.
 
 ### 11.3 Type and colour
 
-Cinzel is used for titles, buttons and nameplates, and Alegreya Sans for reading. IM Fell English carries speech and news, and UnifrakturMaguntia sets the Crier's masthead. The palette is soot, oxblood and oak from the painting, with tarnished gold for the main action. Item names are magic blue (#a9b3ff), and paper things are parchment.
+Cinzel is used for controls and nameplates, Alegreya Sans for reading, and IM Fell English for speech. UnifrakturMaguntia sets the Tristram Crier’s masthead. The interface pairs charcoal iron with tarnished brass and oxblood. Item names use a muted magic blue. The fonts ship with the game.
 
 ### 11.4 Feedback
 
@@ -303,7 +305,7 @@ Sound is synthesized with WebAudio: coin, bell, stamp, success, failure, boom an
 
 ## 12. Technical design
 
-- **One file.** `index.html` is about 94 KB: the engine (19 KB), the interface, the tutorial script (10 KB) and the CSS. There's no build step and no dependencies apart from Google Fonts.
+- **Static browser game.** The engine, interface, tutorial and styling live in `index.html`. Images and fonts load from adjacent folders. A browser can play the checkout directly or over HTTP without a build step.
 - **Engine and interface.** The engine (between `/*ENGINE*/` and `/*END*/`) is a set of plain functions over a state object. They generate a day's queue, check an item against the rules, apply an action and settle a night. The interface re-renders from that state after every action, using event delegation on `data-a` attributes.
 - **Deterministic.** Randomness comes from a seeded mulberry32 generator. Each day's sellers are seeded from the week's seed and the day number, and so is each night's raid roll, so a seed always replays the same week.
 - **Generate and verify.** Sellers are kept only when the rule check finds exactly their intended problem (see 6.4).
@@ -324,9 +326,8 @@ Sound is synthesized with WebAudio: coin, bell, stamp, success, failure, boom an
 
 ## 14. Open questions
 
-- **Title.** The game is called The Fence, and the repository is `wirts-folly`. Pick one before sharing widely.
 - **More of the item list.** More bases and words, and unique items, would deepen later weeks.
-- **Beyond one week.** Rising rent, reputation with the Guild and the Watch, and returning characters.
+- **Beyond one week.** Rising rent, reputation with the caravan and the Watch, and returning characters.
 - **Atmosphere.** Ambient sound and music; the current sounds are simple tones.
 - **Difficulty.** An easier rent or a hint toggle for newcomers, and a harder week for experts.
 - **Learning data.** Which rules players miss most, to tune the order and the tutorial.

@@ -3,21 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>The Fence demo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@600;700;900&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap">
-<link rel="preload" as="image" href="img/shop.webp">
-<link rel="preload" as="image" href="img/frame.webp">
+<title>Wirt’s Folly · Tristram</title>
+<meta name="description" content="Work Wirt’s counter on the edge of Tristram. Appraise cathedral loot, catch forgeries, and earn the rent in a seven-night Diablo I fan game.">
+<meta name="theme-color" content="#100f0e">
+<link rel="icon" href="img/shop-sigil.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="preload" as="image" href="img/tristram.webp" fetchpriority="high">
 <link rel="preload" as="image" href="img/logo.webp">
 <style>
-/* VOICE a premium game screen: dark, lamplit, tactile, with a little gallows humour
-   IDEA a fence's booth in the spirit of a document-inspection game: the shop view above, your desk below, every UI piece a painted object
-   PICTURE the painted shop composed to the counter line, the seller behind it with a speech bubble, a framed item tooltip lying on the oak desk
-   COLOUR soot, oxblood and oak from the painting; tarnished gold for metal and the main action; magic blue for item names; parchment for paper things
-   TYPE Cinzel 700/900 for titles and plates, Alegreya Sans for text, IM Fell English for speech and news, UnifrakturMaguntia for the Crier
-   LAYOUT one fixed screen: status strip, stage, desk; landscape desk in three columns (slip and notes, tooltip, actions); portrait desk stacked with the actions docked at the thumb */
-:root{color-scheme:dark;--ink:#f3e8d4;--dim:#c2b092;--brass:#c9a45c;--pi:#2b1d15;--magic:#a9b3ff;--good:#93d69e;--bad:#ff8c7a;--amber:#e8c66e}
+/* Wirt’s counter at the edge of Tristram. The stage and inspection desk share one viewport. */
+:root{color-scheme:dark;--ink:#e5ddce;--dim:#c0b4a1;--brass:#ad9066;--pi:#261e18;--magic:#a6b8e3;--good:#a5c7a0;--bad:#e09381;--amber:#d6b781}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#0a0706}
 body{color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -38,29 +33,28 @@ img{-webkit-user-drag:none;user-select:none}
 @media(max-aspect-ratio:1/1) and (min-width:600px){#game{grid-template-rows:auto minmax(0,48fr) minmax(0,52fr)}}
 @media(min-aspect-ratio:1/1) and (min-width:760px){#game{grid-template-rows:auto minmax(0,52fr) minmax(0,48fr)}}
 @media(max-height:540px){#game{grid-template-rows:auto minmax(0,30fr) minmax(0,70fr)}}
+@media(max-width:380px) and (max-aspect-ratio:1/1){#game{grid-template-rows:auto minmax(0,35fr) minmax(0,65fr)}}
+@media(max-height:700px) and (max-aspect-ratio:1/1){#game{grid-template-rows:auto minmax(0,27fr) minmax(0,73fr)}}
 #game.shake{animation:shake .4s}
 @keyframes shake{15%{transform:translate(-8px,3px)}30%{transform:translate(7px,-3px)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-1px)}80%{transform:translate(-2px,1px)}}
 #game.t .hud{display:none}
 
 /* buttons: carved, metal-rimmed */
-.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px;border:1px solid #0a0605;border-radius:10px;background:linear-gradient(#4a372c,#2a1b15 52%,#1b110d);color:#f3e6cf;font:700 16px/1.15 Cinzel,Georgia,serif;text-shadow:0 1px 0 #000;box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 1px 0 #ffffff30,inset 0 -2px 4px #0007,0 3px 0 #050303,0 6px 14px #000a;transition:transform .08s,filter .15s}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px;border:1px solid #75654e;border-radius:1px;background:linear-gradient(155deg,#37332d,#201e1c 70%);color:#ece0c8;font:700 16px/1.15 Cinzel,Georgia,serif;text-shadow:0 1px 2px #000;box-shadow:inset 0 0 0 2px #151311,inset 0 0 0 3px #85745544,0 3px 8px #0009;transition:transform .08s,filter .15s}
 .btn:hover{filter:brightness(1.2)}
 .btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 1px 0 #ffffff30,0 1px 0 #050303,0 3px 8px #000a}
 .btn img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 2px #000b)}
 .btn svg{width:22px;height:22px}
-.gold{border-color:#3b2508;background:linear-gradient(#fbe6a6,#d6a74b 48%,#a2722a 52%,#c79a4a);color:#2a1606;text-shadow:0 1px 0 #ffeab5aa;box-shadow:inset 0 0 0 1px #fff2c488,inset 0 1px 0 #fffbe8,inset 0 -2px 4px #6b4512aa,0 3px 0 #3b2508,0 8px 18px #000b}
-.blood{border-color:#2a0806;background:linear-gradient(#d2584a,#992f25 50%,#6c1c16);color:#fff0e8;box-shadow:inset 0 0 0 1px #ffab9b88,inset 0 1px 0 #ffffff40,inset 0 -2px 4px #3a0a07aa,0 3px 0 #2a0806,0 8px 18px #000b}
+.gold,.seg [aria-pressed=true]{border-color:#ae8d5e;background:linear-gradient(115deg,#645039,#413121 70%);color:#fff0d1;text-shadow:0 1px 2px #100a06;box-shadow:inset 0 0 0 2px #2b2117,inset 0 0 0 3px #b397684d,0 3px 9px #0009}
+.blood{border-color:#906455;background:linear-gradient(115deg,#5d2c24,#371916 70%);color:#ffe3d3;box-shadow:inset 0 0 0 2px #261412,inset 0 0 0 3px #94695144,0 3px 8px #0009}
 .wide{display:flex;width:min(100%,640px);min-height:56px;margin:0 auto}
-.shine{overflow:hidden}
-.shine::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(100deg,transparent,#fffbe999 50%,transparent);transform:skewX(-20deg);animation:shine 5s 1.4s infinite;pointer-events:none}
-@keyframes shine{0%{left:-60%}24%,100%{left:140%}}
-.metal{background:linear-gradient(#fff5d6,#ecc874 42%,#a5752c 52%,#f1d590 78%,#b98b3c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #0008)}
+.metal{background:linear-gradient(#eee5cf,#c8b493 45%,#a68c66 55%,#d8c19a 78%,#ac9070);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #0008)}
 
 /* status strip */
 .hud{position:relative;z-index:30;display:flex;align-items:center;gap:8px;padding:6px max(10px,2vw);padding-top:max(6px,env(safe-area-inset-top));background:linear-gradient(#000c,#000a),url(img/t-wood.webp) center/420px,#1a100b;box-shadow:0 2px 0 #7a5a2e,0 3px 0 #0a0605,0 8px 20px #000e}
-.logo{height:42px;width:auto;margin-right:auto;filter:drop-shadow(0 2px 3px #000)}
+.hud-brand{display:flex;align-items:center;gap:10px;margin-right:auto;padding:2px 0;border:0;background:transparent;color:#dfceb1;font:600 20px/1 Cinzel,Georgia,serif;letter-spacing:.035em}.hud-brand img{width:24px;height:32px}.hud-brand:hover{color:#ffedc9}
 .rrow{display:flex;align-items:center;justify-content:flex-end;gap:7px}
-.res{position:relative;display:inline-flex;align-items:center;gap:5px;height:42px;padding:0 13px 0 5px;border:0;border-radius:999px;background:linear-gradient(#24180f,#0d0806);box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 3px 8px #000e,0 1px 0 #ffffff12;color:#f7e6c2;font:700 16px/1 Cinzel,Georgia,serif;white-space:nowrap}
+.res{position:relative;display:inline-flex;align-items:center;gap:5px;height:42px;padding:0 13px 0 5px;border:0;border-radius:2px;background:linear-gradient(#2a2823,#161513);box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 3px 8px #000e,0 1px 0 #ffffff12;color:#f7e6c2;font:700 16px/1 Cinzel,Georgia,serif;white-space:nowrap}
 .res img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 2px #000c)}
 .res small{color:var(--dim);font-size:12px}
 .res.hot{color:#cfd5ff}
@@ -74,18 +68,18 @@ img{-webkit-user-drag:none;user-select:none}
 .fxt.up{color:var(--good)}
 .fxt.dn{color:var(--bad)}
 @keyframes fxt{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,20px);opacity:0}}
-@media(max-width:600px){.hud .logo,.lg{display:none}.rrow{flex:1;justify-content:flex-start;gap:6px}.res{height:38px;padding:0 9px 0 3px;font-size:15px}.res img{width:28px;height:28px}.seals{padding:0 7px 0 6px}.seals img{width:20px;height:20px}.bookb{position:absolute;right:10px;top:calc(100% + 12px);width:48px;height:48px;padding:0;box-shadow:inset 0 0 0 1px #c9a45c99,inset 0 3px 8px #000e,0 4px 12px #000c}}
+@media(max-width:600px){.hud .hud-brand,.lg{display:none}.rrow{flex:1;justify-content:flex-start;gap:6px}.res{height:38px;padding:0 9px 0 3px;font-size:15px}.res img{width:28px;height:28px}.seals{padding:0 7px 0 6px}.seals img{width:20px;height:20px}.bookb{position:absolute;right:10px;top:calc(100% + 12px);width:48px;height:48px;padding:0;box-shadow:inset 0 0 0 1px #c9a45c99,inset 0 3px 8px #000e,0 4px 12px #000c}}
 
 /* the stage: the painted shop, composed so its counter line meets the desk */
 .stage{position:relative;overflow:hidden;container-type:size;background:#120c0a;--ih:max(132.63cqh,42.71cqw);--sx:50%}
 @media(max-aspect-ratio:1/1){.stage{--sx:60%}}
 .stage .bg{position:absolute;left:50%;bottom:calc(var(--ih)*-.246);height:var(--ih);width:auto;max-width:none;transform:translateX(-50%);transition:filter .8s}
-.stage.night .bg{filter:brightness(.4) saturate(.6) hue-rotate(-8deg)}
+.stage.night .bg{filter:brightness(.72) saturate(.72)}
 #spr,#sto{position:absolute;inset:0;pointer-events:none}
 #sto{z-index:3}
 #sto>*{pointer-events:auto}
 .spr{position:absolute;left:var(--sx);bottom:calc(var(--ih)*-.096);height:calc(var(--ih)*.72);width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 0 18px #000b)}
-.stage.night .spr{filter:brightness(.7) drop-shadow(0 0 18px #000c)}
+.stage.night .spr{filter:brightness(.82) drop-shadow(0 0 18px #000c)}
 .spr.side{left:max(1%,calc(var(--sx) - var(--ih)*1.007));height:calc(var(--ih)*.66);transform:none}
 .spr.in{animation:enter .55s ease-out}
 .spr.side.in{animation:enterL .55s ease-out}
@@ -96,24 +90,24 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes enterL{from{opacity:0;transform:translateX(-40%)}}
 @keyframes leave{to{opacity:0;transform:translateX(-50%) translateY(3%) scale(.86)}}
 @keyframes taken{to{opacity:0;transform:translateX(40%) rotate(8deg)}}
-.glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at calc(50% - var(--ih)*.92) calc(100cqh - var(--ih)*.556),#ffc77a66,#ffc77a1a 22%,transparent 48%);mix-blend-mode:screen;animation:flicker 3.4s infinite}
+.glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at calc(50% - var(--ih)*.92) calc(100cqh - var(--ih)*.45),#dca3683b,#ae723308 22%,transparent 40%);mix-blend-mode:screen;animation:flicker 3.4s infinite}
 .stage.night .glow{opacity:.35;animation:none}
 @keyframes flicker{0%,100%{opacity:.85}12%{opacity:1}20%{opacity:.74}35%{opacity:.96}52%{opacity:.8}70%{opacity:1}84%{opacity:.88}}
 .dust{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
 .dust i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe7b3;box-shadow:0 0 6px #ffd58a;opacity:0;animation:drift 8s linear infinite}
 @keyframes drift{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}85%{opacity:.4}100%{transform:translate(40px,-70px);opacity:0}}
 .stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(125% 100% at 50% 35%,transparent 55%,#000c),linear-gradient(transparent 82%,#0006)}
-.bubble{position:absolute;right:calc(100% - var(--sx) + var(--ih)*.13);bottom:calc(var(--ih)*.4);max-width:min(38cqw,330px);padding:10px 14px;border-radius:16px;background:url(img/t-parchment.webp) center/300px,#ecdfc6;color:var(--pi);font:italic 16px/1.3 "IM Fell English",Georgia,serif;box-shadow:0 6px 18px #000c}
-.bubble::after{content:"";position:absolute;right:-7px;bottom:16px;width:16px;height:16px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+.bubble{position:absolute;right:calc(100% - var(--sx) + var(--ih)*.13);bottom:calc(var(--ih)*.4);max-width:min(38cqw,330px);padding:10px 14px;border:1px solid #9c855b;border-radius:1px;background:#191a17f0;color:#eee0c8;font:italic 16px/1.3 "IM Fell English",Georgia,serif;box-shadow:0 6px 18px #000c}
+.bubble::after{content:"";position:absolute;right:-5px;bottom:16px;width:8px;height:8px;background:#26251f;border-right:1px solid #9c855b;border-top:1px solid #9c855b;transform:rotate(45deg)}
 .bubble.rt{right:auto;left:calc(var(--sx) + var(--ih)*.13)}
-.bubble.rt::after{right:auto;left:-7px}
+.bubble.rt::after{right:auto;left:-5px;transform:rotate(-135deg)}
 .bubble.in{animation:pop .35s .25s backwards cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{opacity:0;transform:scale(.8)}}
 @media(max-aspect-ratio:1/1){.bubble{left:10px;right:auto;max-width:calc(var(--sx) - var(--ih)*.1 - 12px);bottom:auto;top:12px}.bubble::after{bottom:auto;top:22px}.bubble.rt{left:auto;right:68px;max-width:min(56%,240px)}}
 @media(min-width:760px){.bubble{padding:12px 16px;font-size:18px}}
-.plate{position:absolute;left:max(10px,3cqw);bottom:10px;padding:6px 16px 7px;border-radius:6px;background:linear-gradient(#f1d58e,#c0934a 46%,#93692a 54%,#cfa458);color:#2a1606;line-height:1.1;text-align:left;box-shadow:inset 0 0 0 1px #fff2c477,0 2px 0 #3b2508,0 8px 18px #000c}
-.plate b{display:block;font:900 17px Cinzel,Georgia,serif;text-shadow:0 1px 0 #ffeab9}
-.plate span{font-size:13px;font-weight:700;color:#4a2e10}
+.plate{position:absolute;left:max(10px,3cqw);bottom:10px;padding:6px 16px 7px;border:1px solid #8a7654;border-left:3px solid #8c4531;border-radius:1px;background:linear-gradient(100deg,#22221f,#131412f2);color:#e7d5b6;line-height:1.1;text-align:left;box-shadow:inset 0 0 0 1px #fff2c477,0 2px 0 #3b2508,0 8px 18px #000c}
+.plate b{display:block;font:900 17px Cinzel,Georgia,serif;text-shadow:0 1px 2px #000}
+.plate span{font-size:13px;color:#c5b9a4}
 .slip{position:relative;display:block;width:158px;padding:10px 12px 10px 46px;border:0;border-radius:2px;background:url(img/t-parchment.webp) center/260px,#ecdfc6;color:var(--pi);font-size:14px;line-height:1.25;text-align:left;box-shadow:0 6px 14px #000c;transform:rotate(-3deg)}
 .slip::before{content:"";position:absolute;left:8px;top:50%;width:30px;height:30px;margin-top:-15px;background:url(img/u-seal.webp) center/contain no-repeat}
 .slip b{display:block;font:700 14px Cinzel,Georgia,serif}
@@ -127,7 +121,7 @@ img{-webkit-user-drag:none;user-select:none}
 @media(max-width:600px){.slip,.slip.pk{width:136px;padding:8px 10px 8px 40px;font-size:13px}.slip::before{left:6px;width:28px;height:28px;margin-top:-14px}.slip b{font-size:13px}.plate{padding:5px 12px 6px}.plate b{font-size:15px}.plate span{font-size:12px}}
 
 /* the desk */
-.desk{position:relative;z-index:5;overflow:auto;overscroll-behavior:contain;border-top:9px solid;border-image:linear-gradient(#b48d52,#6a4721 30%,#2e1c0d 70%,#0b0605) 1;background:radial-gradient(120% 90% at 50% 0%,#0000 35%,#000b),url(img/t-wood.webp) center top/520px,#2a1a12;box-shadow:inset 0 12px 16px -8px #000e;scrollbar-width:thin}
+.desk{position:relative;z-index:5;overflow:auto;overscroll-behavior:contain;border-top:9px solid;border-image:linear-gradient(#968469,#544938 30%,#302d27 70%,#11110f) 1;background:radial-gradient(120% 90% at 50% 0%,#0000 35%,#000b),url(img/t-wood.webp) center top/520px,#2a1a12;box-shadow:inset 0 12px 16px -8px #000e;scrollbar-width:thin}
 .dk{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%;padding:24px 14px 0}
 .dk-l{display:none}
 .dk.nt{display:flex!important;flex-direction:column;align-items:center}
@@ -145,15 +139,15 @@ img{-webkit-user-drag:none;user-select:none}
  .dk:not(.nt) .dk-r{position:static;width:auto;margin:0;padding:0;background:none}
   .lic-stage{display:none}
  .lic-desk{display:block}}
-.tip{position:relative;width:min(calc(100% - 22px),430px);padding:4px 12px 4px;border:16px solid transparent;border-image:url(img/frame.webp) 100 / 44px / 17px stretch;background:radial-gradient(110% 80% at 50% 0%,#221d33,#100d16 62%,#09080c) border-box;box-shadow:0 18px 34px #000d;text-align:center}
+.tip{position:relative;width:min(calc(100% - 22px),430px);padding:4px 12px 4px;border:16px solid transparent;border-image:url(img/frame.webp) 100 / 44px / 17px stretch;background:radial-gradient(110% 80% at 50% 0%,#292a29,#171919 62%,#0c0d0d) border-box;box-shadow:0 18px 34px #000d;text-align:center}
 .tip.in{animation:tipin .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes tipin{from{opacity:0;transform:translateY(-26px) rotate(-2deg) scale(.96)}}
 .tip.picking{box-shadow:0 0 0 3px #ff8c7a99,0 0 30px #ff5a4466,0 18px 34px #000d}
 .ribbon{position:absolute;top:-30px;left:50%;z-index:2;padding:4px 16px;border-radius:4px;background:linear-gradient(#c04236,#7c241d);color:#fff0ea;font:700 14px/1.3 Cinzel,Georgia,serif;white-space:nowrap;transform:translateX(-50%);box-shadow:inset 0 1px 0 #ffffff33,0 4px 10px #000b}
 .thead{display:flex;align-items:center;gap:12px;text-align:left}
-.sock{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a3156,#0d0b14 72%);box-shadow:inset 0 0 0 1px #c9a45c88,inset 0 0 14px #000,0 0 0 3px #09080c,0 0 0 4px #c9a45c55}
+.sock{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:1px;background:radial-gradient(circle at 50% 38%,#38372f,#131413 72%);box-shadow:inset 0 0 0 1px #c9a45c88,inset 0 0 14px #000,0 0 0 3px #09080c,0 0 0 4px #c9a45c55}
 .sock img{max-width:52px;max-height:52px;filter:drop-shadow(0 3px 3px #000)}
-.nm{font:700 19px/1.45 Cinzel,Georgia,serif;color:var(--magic);text-shadow:0 0 14px #6f7dff66}
+.nm{font:700 19px/1.45 Cinzel,Georgia,serif;color:var(--magic);text-shadow:0 1px 3px #000}
 .ty{color:var(--dim);font-size:14px}
 .div{position:relative;height:10px;margin:5px 0;background:linear-gradient(90deg,transparent,#c9a45c99 25%,#c9a45c99 75%,transparent) center/100% 1px no-repeat}
 .div::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;background:var(--brass);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px #09080c}
@@ -183,8 +177,8 @@ img{-webkit-user-drag:none;user-select:none}
 .note{width:min(100%,430px);padding:8px 12px;border-radius:2px;background:url(img/t-parchment.webp) center/300px,#ecdfc6;color:var(--pi);font-size:15px;line-height:1.35;text-align:center;box-shadow:0 5px 12px #000b;transform:rotate(-.6deg)}
 .note .no{color:#a3271c;font-weight:700}
 .dk-l .note{width:min(100%,270px);transform:rotate(1.5deg)}
-.pin{width:min(100%,250px);padding:9px 12px 10px;border-radius:2px;background:url(img/t-parchment.webp) center/260px,#ecdfc6;color:var(--pi);font-size:14px;line-height:1.3;text-align:center;box-shadow:0 5px 12px #000b;transform:rotate(-2deg)}
-.pin b{display:block;font:700 15px Cinzel,Georgia,serif;color:#2c3796}
+.pin{width:min(100%,250px);padding:9px 12px 10px;border-radius:2px;background:url(img/t-parchment.webp) center/260px,#ecdfc6;color:var(--pi);font-size:14px;line-height:1.3;text-align:center;box-shadow:0 5px 12px #000b;transform:rotate(-1deg)}
+.pin b{display:block;font:700 15px Cinzel,Georgia,serif;color:#582819}
 .pin span{color:#6b4a2a;font-weight:700}
 .msg{width:min(100%,640px);margin:0 auto;padding:11px 14px;border-radius:10px;background:linear-gradient(#21160f,#120b08);box-shadow:inset 0 0 0 1px #c9a45c55,0 6px 14px #000b;line-height:1.35}
 .msg.good{box-shadow:inset 0 0 0 1px #93d69eaa,0 0 18px #93d69e22,0 6px 14px #000b}
@@ -212,7 +206,6 @@ img{-webkit-user-drag:none;user-select:none}
 .rowt span{color:var(--dim);font-size:14px}
 .seg{display:flex;gap:6px}
 .seg .btn{min-height:44px;padding:6px 12px;font-size:14px}
-.seg [aria-pressed=true]{border-color:#3b2508;background:linear-gradient(#fbe6a6,#d6a74b 48%,#a2722a 52%,#c79a4a);color:#2a1606;text-shadow:none}
 .gauge{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:10px;background:#100a08ee;box-shadow:inset 0 0 0 1px #c9a45c4d}
 .gauge img{width:30px;height:30px}
 .gauge b{font:700 18px Cinzel,Georgia,serif}
@@ -224,7 +217,7 @@ img{-webkit-user-drag:none;user-select:none}
 .idle{margin:auto;padding:20px;color:#dcc9a6b3;font:italic 17px "IM Fell English",Georgia,serif;text-align:center;text-shadow:0 1px 2px #000}
 
 /* overlays */
-#ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#000a,#000e)}
+#ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#090a0980,#070807c4)}
 #ov:empty{display:none}
 #ov.anim{animation:ovin .35s ease-out}
 #ov.anim .panel{animation:panelin .5s cubic-bezier(.2,.9,.3,1.15)}
@@ -237,26 +230,106 @@ img{-webkit-user-drag:none;user-select:none}
 .paper .tg{color:#2f6b3a}
 .paper .tb{color:#9c2a1f}
 .paper .btn:not(.gold){color:#f3e6cf}
-#ov.ov-title{padding:20px;background:radial-gradient(ellipse at 50% 42%,#0000 0%,#0008 55%,#000e 100%),linear-gradient(#0000 60%,#000c),url(img/shop.webp) center 35%/cover,#0a0706}
-.titlecard{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(100%,780px);text-align:center}
-.biglogo{width:min(92vw,720px);height:auto;filter:drop-shadow(0 8px 14px #000) drop-shadow(0 0 40px #ffb44a40);animation:logoin 1.4s cubic-bezier(.2,.8,.2,1)}
-@keyframes logoin{from{opacity:0;transform:scale(1.08);filter:blur(6px) drop-shadow(0 8px 14px #000)}}
-.tagline{max-width:30em;color:#f3e2c4;font:italic 19px/1.45 "IM Fell English",Georgia,serif;text-shadow:0 2px 6px #000,0 0 20px #000;animation:fadein 1s .5s backwards}
-.tbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;animation:fadein 1s .8s backwards}
-@keyframes fadein{from{opacity:0;transform:translateY(8px)}}
-.btn.big{min-height:62px;padding:10px 30px;font-size:19px}
-.btn.big img{width:38px;height:38px}
-.link{min-height:44px;padding:0 10px;border:0;background:none;color:#e7d6b6;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 3px #000}
-.embers{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-.embers i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 8px 2px #ff9c3a99;opacity:0;animation:rise 9s linear infinite}
-@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}70%{opacity:.6}100%{transform:translate(60px,-105vh);opacity:0}}
+/* Wirt's painted title screen */
+#ov.ov-title{
+ --gutter:clamp(26px,5.5vw,104px);--rim:clamp(9px,1.2vw,22px);
+ isolation:isolate;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+ padding:var(--rim) var(--gutter);overflow:auto;background:#100f0e;color:#e7dcc8;
+}
+#game.t .stage,#game.t .desk{visibility:hidden}
+#game.t:has(.ov-book){background:linear-gradient(#12131173,#111211aa),url(img/tristram.webp) 63% 45%/cover}
+.title-scene,.title-edge{position:absolute;pointer-events:none}
+.title-scene{z-index:-2;inset:0;background:
+ linear-gradient(0deg,#080808d4 0%,#0808081a 16%,transparent 52%,#0a0a0a36 90%,#0707079c),
+ linear-gradient(90deg,#0a0b0be8 0%,#0b0c0cc9 20%,#0b0c0c8f 36%,#0a0b0b26 51%,transparent 65%),
+ url(img/tristram.webp) 63% 45%/cover no-repeat}
+.title-edge{z-index:-1;inset:var(--rim);border:1px solid #a1875745;box-shadow:0 0 0 1px #07070661}
+.title-edge i{position:absolute;width:29px;height:29px;top:-1px;left:-1px;border-left:2px solid #a88a5d;border-top:2px solid #a88a5d}
+.title-edge i::before,.title-edge i::after{content:"";position:absolute}
+.title-edge i::before{inset:4px 10px 10px 4px;border-left:1px solid #a88a5d;border-top:1px solid #a88a5d}
+.title-edge i::after{width:5px;height:5px;top:7px;left:7px;background:#b49668;transform:rotate(45deg)}
+.title-edge i:nth-child(2){left:auto;right:-1px;transform:rotate(90deg)}
+.title-edge i:nth-child(3){left:auto;right:-1px;top:auto;bottom:-1px;transform:rotate(180deg)}
+.title-edge i:last-child{top:auto;bottom:-1px;transform:rotate(270deg)}
+.title-top,.title-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none}
+.title-top{min-height:clamp(62px,9.2vh,96px)}
+.place-mark,.audio-control,.guide-control,.stakes,.stakes span{display:flex;align-items:center}
+.place-mark{gap:12px;color:#d6c5a7;font:600 clamp(16px,1.45vw,23px)/1 Cinzel,Georgia,serif;letter-spacing:.13em;text-shadow:0 2px 5px #000}
+.place-mark img{width:29px;height:38px;filter:drop-shadow(0 1px 4px #000)}
+.province{padding-left:14px;border-left:1px solid #a98c6266;color:#c5b79e;font:500 12px/1.1 Cinzel,Georgia,serif;letter-spacing:.14em}
+.audio-control,.guide-control{gap:9px;min-height:44px;padding:4px 1px;border:0;background:none;color:#ded2bd;font:600 13px/1 Cinzel,Georgia,serif;letter-spacing:.075em;text-shadow:0 1px 4px #000}
+.audio-control svg,.guide-control svg,.stakes svg{width:19px;height:19px;color:#bca583}
+.audio-control:hover,.guide-control:hover{color:#fff4d7}
+.menu-scene{position:relative;display:flex;align-items:center;flex:1;min-height:min-content;padding:14px 0 20px}
+.titlecard{position:relative;z-index:1;width:min(40vw,470px);margin-left:clamp(4px,1.8vw,34px)}
+.game-type{display:flex;align-items:center;gap:12px;color:#d0ae83;font:600 12px/1.3 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 1px 3px #000}
+.game-type i,.wirt-caption::before{display:block;position:relative;width:34px;height:1px;background:#a37a47}
+.game-type i::after,.wirt-caption::after,.menu-action i{content:"";width:5px;height:5px;transform:rotate(45deg);border:1px solid #ba9163}
+.game-type i::after{position:absolute;right:-1px;top:-2px;background:#a76f45}
+.titlecard h1{margin:clamp(13px,2.1vh,25px) 0 0;line-height:0}
+.biglogo{display:block;width:auto;height:clamp(148px,27vh,300px);max-width:100%;object-fit:contain;object-position:left center;filter:drop-shadow(0 3px 2px #080706) drop-shadow(0 6px 16px #000b)}
+.title-rule{display:flex;align-items:center;margin:clamp(13px,2vh,23px) 0 clamp(10px,1.55vh,19px);width:min(94%,350px);height:8px}
+.title-rule::before,.title-rule::after{content:"";height:1px;background:linear-gradient(90deg,#af8f61,#65554088)}
+.title-rule::before{width:21px}.title-rule::after{flex:1;background:linear-gradient(90deg,#947954aa,transparent)}
+.title-rule i{margin:0 5px;width:6px;height:6px;transform:rotate(45deg);background:#713d2b;box-shadow:0 0 0 1px #b48b5e}
+.tagline{max-width:355px;color:#ded5c6;font:400 clamp(17px,1.36vw,21px)/1.42 "IM Fell English",Georgia,serif;text-shadow:0 2px 5px #000,0 0 15px #0009}
+.tbtns{display:grid;gap:10px;width:min(100%,298px);margin-top:clamp(17px,2.9vh,32px)}
+.btn.menu-action{display:grid;grid-template-columns:30px 1fr 8px;gap:13px;align-items:center;min-height:50px;padding:8px 19px;border:1px solid #827159;border-radius:0;
+ background:linear-gradient(100deg,#302b25f5,#201d1cee);box-shadow:inset 0 0 0 2px #141211,inset 0 0 0 3px #9a866937,0 3px 7px #0009;color:#e0d5be;text-align:left;font:600 16px/1.15 Cinzel,Georgia,serif;letter-spacing:.035em}
+.btn.menu-action.gold{border-color:#b39060;background:linear-gradient(105deg,#6a2920f8,#55221cf7 58%,#3b1916fa);box-shadow:inset 0 0 0 2px #361816,inset 0 0 0 3px #bc906055,0 3px 9px #000b;color:#f7e8cb;text-shadow:0 2px 3px #160b07}
+.menu-action img{width:27px;height:27px;filter:drop-shadow(0 1px 2px #000)}
+.menu-action i{background:#806747}.menu-action:not(.gold) i{background:transparent;border-color:#897a63}
+.btn.menu-action:hover{filter:brightness(1.19);border-color:#e0c08c}
+.new-week.link{min-height:32px;margin:3px 0 -5px;padding:0;background:none;color:#d0c5b3;font:italic 15px "IM Fell English",Georgia,serif}
+.wirt-caption{position:absolute;right:1%;bottom:8%;display:flex;flex-direction:column;align-items:flex-end;color:#f7e3c2;line-height:1;text-shadow:0 2px 6px #000,0 0 12px #000,0 0 24px #000}
+.wirt-caption span{font:600 clamp(22px,2vw,31px)/1 Cinzel,Georgia,serif;letter-spacing:.09em}
+.wirt-caption i{margin-top:4px;color:#e6d8c0;font:italic 16px/1.15 "IM Fell English",Georgia,serif}
+.wirt-caption::before{content:"";width:55px;margin-bottom:10px;background:linear-gradient(90deg,transparent,#c7a473)}
+.wirt-caption::after{position:absolute;top:-2px;right:1px;background:#b49469}
+.title-foot{min-height:clamp(55px,8.3vh,82px);border-top:1px solid #b399703e}
+.stakes{gap:17px;color:#c9bba4;font:500 13px/1.2 Cinzel,Georgia,serif;letter-spacing:.05em}
+.stakes span{gap:8px}.stakes>i{width:3px;height:3px;background:#a18a66;transform:rotate(45deg)}
+.guide-control kbd{min-width:19px;padding:3px;border:1px solid #8f806766;color:#c4b59a;text-align:center;font:12px/1 Georgia,serif}
+@media(min-width:1600px){.titlecard{width:490px}.tagline{max-width:395px}.tbtns{width:320px}.btn.menu-action{min-height:56px}}
+@media(max-width:700px) and (min-aspect-ratio:1/1){.province,.wirt-caption{display:none}.titlecard{width:54vw}}
+@media(max-aspect-ratio:1/1){
+ #ov.ov-title{--gutter:clamp(24px,6vw,62px);--rim:9px;background:#100f0e}
+ .title-scene{bottom:auto;height:64%;background:linear-gradient(0deg,#100f0e 1%,#100f0ebd 15%,#100f0e18 44%,transparent 65%,#0909095c),url(img/tristram.webp) 72% 22%/cover}
+ .title-top{min-height:60px}.place-mark{gap:9px}.place-mark img{width:23px;height:31px}.province{display:none}
+ .menu-scene{align-items:flex-end;padding:clamp(105px,29vh,360px) 0 clamp(14px,2.7vh,32px)}
+ .titlecard{width:min(100%,430px);margin:0}.game-type{font-size:11px;letter-spacing:.15em}
+ .titlecard h1{margin-top:10px}.biglogo{height:clamp(100px,17.5vh,216px);max-width:79vw}
+ .title-rule{margin:11px 0;width:min(74%,290px)}.tagline{max-width:350px;font-size:17px;line-height:1.3}
+ .tbtns{margin-top:16px;gap:8px;width:min(100%,320px)}.btn.menu-action{min-height:46px}
+ .wirt-caption{display:none}.stakes{gap:8px;font-size:11px;letter-spacing:0}.stakes span{gap:4px}.stakes svg{width:15px;height:15px}
+ .title-foot{min-height:49px;gap:6px}.guide-control{gap:6px;font-size:11px}.guide-control kbd{display:none}
+}
+@media(max-height:680px) and (min-aspect-ratio:1/1){
+ .title-top{min-height:45px}.title-foot{min-height:40px}.menu-scene{padding-block:5px}
+ .biglogo{height:clamp(74px,24vh,150px)}.titlecard h1{margin-top:8px}.title-rule{margin:8px 0}
+ .tagline{font-size:16px;line-height:1.26}.tbtns{gap:6px;margin-top:12px}.btn.menu-action{min-height:40px;padding-block:5px}.place-mark img{height:30px}
+}
+@media(max-height:700px) and (max-aspect-ratio:1/1){.menu-scene{padding-top:clamp(55px,18vh,120px)}.titlecard h1{margin-top:8px}.biglogo{height:100px}.title-rule{margin:7px 0}.tbtns{margin-top:12px}}
+
+@media(max-height:610px) and (max-aspect-ratio:1/1){
+ .menu-scene{padding-top:8vh;padding-bottom:10px}.title-top{min-height:50px}.biglogo{height:clamp(80px,16vh,96px)}
+}
+@media(max-height:470px) and (min-aspect-ratio:1/1){
+ #ov.ov-title{--rim:7px;--gutter:4vw}.titlecard{width:min(55vw,490px);margin-left:0}.title-top{min-height:40px}
+ .title-rule{margin:4px 0}.tagline{max-width:355px}.biglogo{height:23vh}.menu-scene{padding-block:2px}
+ .tbtns{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:7px;margin-top:9px}
+ .btn.menu-action{grid-template-columns:20px 1fr;gap:7px;min-height:38px;padding:5px 10px;font-size:13px}
+ .menu-action img{width:20px;height:20px}.menu-action i,.wirt-caption{display:none}.title-foot{min-height:36px}
+ .new-week.link{min-height:24px}
+}
+.link{min-height:44px;padding:0 10px;border:0;background:none;color:#d9c8a9;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 3px #000}
 .notice h2{font:900 46px/1 Cinzel,Georgia,serif;color:#3a2112}
 .notice h3{margin:4px 76px 12px 0;color:#7c2a1c;font:700 22px/1.2 Cinzel,Georgia,serif}
 .wax{position:absolute;top:-2px;right:0;width:76px;height:auto;transform:rotate(12deg);filter:drop-shadow(0 4px 4px #0008)}
 .notice .rule{margin-bottom:8px;font-size:18px;font-weight:500}
 .notice .news{margin-bottom:10px;color:#4a3426;font:italic 17px/1.45 "IM Fell English",Georgia,serif}
 .order{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;padding:10px 14px;border-radius:6px;background:#3a211214;box-shadow:inset 0 0 0 1px #6b4a2a66;color:#3a2112}
-.order b{color:#2c3796}
+.order b{color:#582819}
 .how{margin:0 0 12px;padding-left:20px;color:#4a3426}
 .how li{margin-bottom:4px}
 .crier{width:min(100%,720px)}
@@ -295,6 +368,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .bfoot .btn{min-height:44px;font-size:14px}
 
+.notice-source{margin:0 0 8px;color:#5a3926;font:700 12px/1.2 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.codex-note{margin:0 0 12px;font:italic 16px/1.35 "IM Fell English",Georgia,serif}
 /* effects layer */
 #fxl{position:absolute;inset:0;z-index:90;overflow:hidden;pointer-events:none}
 .coin{position:absolute;width:30px;height:30px;filter:drop-shadow(0 3px 3px #000a)}
@@ -302,20 +377,20 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cine span{font:900 clamp(44px,10vw,96px)/1 Cinzel,Georgia,serif;letter-spacing:.04em;animation:cinet 1.9s ease forwards}
 @keyframes cine{0%,55%{opacity:1}100%{opacity:0}}
 @keyframes cinet{0%{opacity:0;transform:scale(.92);letter-spacing:.2em}30%,70%{opacity:1;letter-spacing:.04em}100%{opacity:0;transform:scale(1.04)}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #6b4a2a44}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:#6b4a2a;text-align:left}.notice h2{font-size:38px}.hl{font-size:23px}.mast{font-size:30px}#ov{padding-left:22px;padding-right:22px}.panel{padding:8px 10px 12px}.tagline{font-size:17px}}
-/* tutorial: Old Vell's coach panel and the spotlight */
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #6b4a2a44}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:#6b4a2a;text-align:left}.notice h2{font-size:38px}.hl{font-size:23px}.mast{font-size:30px}#ov{padding-left:22px;padding-right:22px}.panel{padding:8px 10px 12px}}
+/* tutorial: Wirt's coach panel and the spotlight */
 #spot{position:absolute;z-index:55;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px #f3d48c,0 0 24px 6px #f0c86a80,0 0 0 300vmax #060302a8;transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease}
 #spot[hidden]{display:none}
 #spot::after{content:"";position:absolute;inset:-7px;border:2px solid #f3d48c;border-radius:16px;animation:ring 1.5s ease-out infinite}
 @keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.07)}}
-#coach{position:absolute;z-index:60;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"f h" "f t" "f x" "f o";column-gap:14px;row-gap:5px;align-items:start;width:min(calc(100% - 24px),600px);margin:0 auto;padding:6px 10px;border:16px solid transparent;border-image:url(img/frame.webp) 100 / 44px / 17px stretch;background:radial-gradient(120% 100% at 0% 0%,#34241a,#170f0b 70%) border-box;box-shadow:0 18px 44px #000e;color:var(--ink)}
+#coach{position:absolute;z-index:60;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"f h" "f t" "f x" "f o";column-gap:14px;row-gap:5px;align-items:start;width:min(calc(100% - 24px),600px);margin:0 auto;padding:6px 10px;border:16px solid transparent;border-image:url(img/frame.webp) 100 / 44px / 17px stretch;background:radial-gradient(120% 100% at 0% 0%,#2d2b25,#181918 70%) border-box;box-shadow:0 18px 44px #000e;color:var(--ink)}
 #coach[hidden]{display:none}
 #coach.top{bottom:auto;top:max(10px,env(safe-area-inset-top))}
 #coach.cin{animation:cin .35s ease-out}
 #coach.cshake{animation:cshake .42s}
 @keyframes cin{from{opacity:0;transform:translateY(10px)}}
 @keyframes cshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-.vface{grid-area:f;width:66px;height:66px;border-radius:50%;box-shadow:0 0 0 2px #c9a45c,0 0 0 4px #170f0b,0 0 0 5px #c9a45c66,0 6px 12px #000c}
+.vface{grid-area:f;width:66px;height:66px;border-radius:1px;box-shadow:0 0 0 2px #9f865e,0 0 0 4px #170f0b,0 0 0 5px #c9a45c66,0 6px 12px #000c}
 .chead{grid-area:h;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
 .chead b{font:700 15px Cinzel,Georgia,serif;color:#f0d08a}
 .cls{color:var(--dim);font-size:13px}
@@ -329,7 +404,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cgo .btn img{width:26px;height:26px}
 .cdo{color:#f3d48c;font:700 14px Cinzel,Georgia,serif;animation:breathe 1.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.5}}
-.tnote{max-width:28em;color:#e9d8b8;font:italic 16px/1.4 "IM Fell English",Georgia,serif;text-shadow:0 1px 4px #000,0 0 14px #000;animation:fadein 1s 1s backwards}
 @media(min-aspect-ratio:1/1) and (min-width:760px){#coach.top{top:66px;right:18px;left:auto;margin:0;width:min(500px,40vw)}}
 @media(max-width:600px){#coach{grid-template-areas:"f h" "t t" "x x" "o o";column-gap:10px;row-gap:4px;width:calc(100% - 20px);padding:4px 6px}.vface{width:40px;height:40px;align-self:center}.ctext{font-size:15.5px;line-height:1.38}.chead b{font-size:14px}.cls{font-size:12.5px}}
 
@@ -342,11 +416,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <body>
 <div id="game" class="t">
 <header class="hud" id="hud"></header>
-<section class="stage" id="stage" aria-label="The shop"><img class="bg" src="img/shop.webp" alt=""><div id="spr"></div><div class="glow"></div><div class="dust" id="dust"></div><div id="sto"></div></section>
+<section class="stage" id="stage" aria-label="Wirt’s stall in Tristram"><img class="bg" src="img/shop.webp" alt=""><div id="spr"></div><div class="glow"></div><div class="dust" id="dust"></div><div id="sto"></div></section>
 <section class="desk" id="desk" aria-label="Your desk"></section>
 <div id="ov"></div>
 <div id="spot" hidden></div>
-<div id="coach" hidden role="region" aria-label="Old Vell's lesson"></div>
+<div id="coach" hidden role="region" aria-label="Wirt’s lesson"></div>
 <div id="fxl" aria-hidden="true"></div>
 </div>
 <script>
@@ -402,7 +476,7 @@ function check(it,li,day,led){const v=[],b=base(it.b),ws=it.w.map(word),add=(r,c
  if(Array.isArray(it.d)){const[c,m]=it.d;if(c<=0)add(6,1,"0 durability: broken things crumble",["d"]);else if(c>m)add(6,1,`Durability ${c} is above its max of ${m}`,["d"]);if(b){const x=expMax(it);if(m>x)add(6,1,`Max durability ${m} is above the Codex's ${x}`,["d"]);else if(m<x)add(6,0,`Max durability ${m} is below ${x}: field-repaired, worth half`,["d"],{scar:1})}}
  return v}
 const GEN={miner:["Gilda","Dessa","Maud","Edda"],mage:["Lio","Corwen","Quill"],soldier:["Aldo","Hob","Tobin","Vance"],merchant:["Perrin","Ned","Mott"],raven:["Isolt","Sabine","Yara"],priest:["Elric","Jory","Anselm"],ranger:["Rook","Bryn","Kestrel"],beak:["Wren","Ulla","Fenna","Orla"]};
-const SAY={honest:["Found it on floor {f}. {a} gold.","{a} and it's yours.","Fair price is {a}. It served me well."],desperate:["{a}? Please. I need bread money.","My partner didn't come back up. {a} is enough.","Anything helps. {a}?"],forger:["Barely used. {a}.","{a}, quick sale.","Found it on floor {f}. {a} gold.","{a} and it's yours."],duper:["Fresh off floor {f}. {a}.","Got a good one for you. {a}."],thief:["{a}, and you never saw me.","{a}. Don't ask where.","Found it on floor {f}. {a}."],lapsed:["{a}. My license? I'm renewing tomorrow.","{a}. Don't mind the date on it."],scarred:["Mint condition. {a}.","Hardly a scratch on it. {a}."]};
+const SAY={honest:["Found it on floor {f}. {a} gold.","{a} gold. Griswold can vouch for the iron.","It got me out of the cathedral alive. {a}."],desperate:["Pepin wants {a} for the salve. Take it.","My partner never came back up the cathedral stairs. {a} is enough.","Anything helps. {a}?"],forger:["Barely used. {a}.","{a}, quick sale.","Found it on floor {f}. {a} gold.","{a} gold. Griswold can vouch for the iron."],duper:["Fresh off floor {f}. {a}.","Got a good one for you. {a}."],thief:["{a}, and you never saw me.","{a}. Don't ask where.","Found it on floor {f}. {a}."],lapsed:["{a}. My license? I'm renewing tomorrow.","{a}. Don't mind the date on it."],scarred:["Mint condition. {a}.","Hardly a scratch on it. {a}."]};
 const BAND={honest:[.6,.8],desperate:[.3,.5],forger:[.4,.6],duper:[.4,.6],thief:[.2,.3],lapsed:[.6,.8],scarred:[.6,.8]};
 const TAKE={honest:.85,lapsed:.85,scarred:.85,desperate:.7,forger:.5,duper:.5,thief:.5};
 const lic=(tier,exp)=>({tier,exp});
@@ -437,7 +511,7 @@ function queue(day,seed,led){if(day==6)return day6(led);const R=rng(seed*977+day
  return q}
 const appr=c=>Math.round(c.val*(c.v&&c.v.some(x=>x.scar)?.5:1));
 function arrive(S){const c=S.q[S.qi];if(c&&!c.v)c.v=check(c.it,c.lic,S.day,S.ledger)}
-const SAYS={accept:{honest:["Done.","Fair enough. Deal.","Pleasure doing business."],desperate:["Bless you.","Thank you, truly.","That'll feed us for a week."],forger:["Done! Lovely doing business.","Sold! Quick, before I change my mind."],duper:["Done. Plenty more where that came from.","Sold!"],thief:["Done. We never met.","Fine. Coin, quick."],lapsed:["Deal. I'll renew tomorrow, honest."],scarred:["Done, done."]},counter:["Can't do {o}. {c}, final.","{o}? Meet me at {c}.","Make it {c} and it's yours."],walk:["Insulting.","I'll take it to the smith instead.","You'd rob a delver blind."],fold:["Bah. Not that low.","Forget it."],refuse:["Your loss.","Suit yourself.","Somebody else will buy it."],caught:["Unhand me!","It's a fair cop.","You can't prove... oh."],innocent:["How dare you!","I've done nothing wrong!","My mother will hear of this."]};
+const SAYS={accept:{honest:["Done.","Fair enough. Deal.","May the Light keep you."],desperate:["Bless you.","Thank you, truly.","That'll feed us for a week."],forger:["Done! Lovely doing business.","Sold! Quick, before I change my mind."],duper:["Done. Plenty more where that came from.","Sold!"],thief:["Done. We never met.","Fine. Coin, quick."],lapsed:["Deal. I'll renew tomorrow, honest."],scarred:["Done, done."]},counter:["Can't do {o}. {c}, final.","{o}? Meet me at {c}.","Make it {c} and it's yours."],walk:["Insulting.","Griswold will give me more than that.","You'd rob a delver blind."],fold:["Bah. Not that low.","Forget it."],refuse:["Your loss.","Suit yourself.","Somebody else will buy it."],caught:["Unhand me!","It's a fair cop.","You can't prove... oh."],innocent:["How dare you!","I've done nothing wrong!","Ask Cain. He saw me carry it out."]};
 const mult=n=>Math.min(3,1+(n-1)*.5);
 function act(S,a,x){const c=S.q[S.qi];S.err="";if(!c||c.done)return;const t=TAKE[c.kind],sy=k=>{const L=SAYS[k][c.kind]||SAYS[k];return L[(S.qi+S.day)%L.length]};
  const buy=p=>{S.till-=p;S.fx.push(-p);S.ledger.push({k:c.it.k,day:S.day,who:c.name,it:clone(c.it),v:c.v});S.buys.push({ci:S.qi,paid:p,route:"caravan"});c.done={act:"bought",paid:p,say:sy("accept"),msg:`Bought for ${gp(p)}. It waits on the shelf until tonight.`,stamp:"Bought",tone:""}};
@@ -460,12 +534,12 @@ function settle(S){const out=[],cars=S.buys.filter(b=>b.route!="back"),backs=S.b
  if(n){S.till+=pay;out.push(["good",`The caravan pays ${gp(pay)} for ${n} clean item${n>1?"s":""}.`])}
  if(backs.length){const s=backs.length>1?"s":"",risk=raidRisk(S);S.heat+=2*backs.length;if(rng(S.seed*31+S.day*101)()<risk){raid=true;S.till-=200;cit++;S.heat=2;out.push(["bad",`The Watch raids the back room: ${backs.length} item${s} lost, a 200g fine and a citation.`])}else{const p=backs.reduce((a,b)=>a+Math.round(appr(S.q[b.ci])*.6),0);S.till+=p;S.st.back+=backs.length;out.push(["",`Nib pays ${gp(p)} for ${backs.length} item${s}. Heat rises to ${S.heat}.`])}}
  const o=ORD[S.day],got={cb:n,nail:S.dn.nail,mg,mist}[o[2]],done=o[2]=="mist"?mist==0:got>=o[3];
- if(done){S.till+=o[1];S.st.orders++;out.push(["good",`Guild order done: ${o[0].toLowerCase()}. +${gp(o[1])}.`])}else out.push(["",`Guild order missed: ${o[0].toLowerCase()}.`]);
+ if(done){S.till+=o[1];S.st.orders++;out.push(["good",`Caravan order filled: ${o[0].toLowerCase()}. +${gp(o[1])}.`])}else out.push(["",`Caravan order missed: ${o[0].toLowerCase()}.`]);
  S.till-=UPKEEP;out.push(["",`Upkeep: ${gp(UPKEEP)}.`]);
  if(S.heat){S.heat--;out.push(["",`Heat cools to ${S.heat}.`])}
  S.cit+=cit;
  const nailed=S.q.filter(c=>c.done&&c.done.act=="nailed");
- S.news=raid?"Watch raids fence's back room":seized?`Assessor seizes fake ${seized}`:S.dn.wrong?"Innocent delver accused at counter":nailed.length>=2?`Fence nails ${nailed.length} crooks in one day`:nailed.length?`${nailed[0].name} caught red-handed`:backs.length?"Whispers of stolen goods in Marrowgate":mg>=400?"Counter turns a tidy profit":"Quiet day at the counter";
+ S.news=raid?"Watch raids Wirt’s back room":seized?`Assessor seizes fake ${seized}`:S.dn.wrong?"Innocent delver accused at counter":nailed.length>=2?`${nailed.length} forgers caught at Wirt’s stall`:nailed.length?`${nailed[0].name} caught red-handed`:backs.length?"Whispers of stolen goods in Tristram":mg>=400?"Counter turns a tidy profit":"Quiet day at the counter";
  if(S.cit>=3)S.end="suspended";
  else if(S.day==7){if(S.till>=RENT){S.till-=RENT;S.end="paid";out.push(["good",`Rent paid: ${gp(RENT)}.`])}else{S.end="evicted";out.push(["bad",`Rent is ${gp(RENT)} and the till holds ${gp(S.till)}.`])}}
  S.night=out;S.settled=true}
@@ -480,7 +554,15 @@ function review(S){return S.q.map((c,i)=>{const d=c.done||{act:"refused"},v=c.v|
 function morning(S){S.day++;S.ph="morning";S.q=queue(S.day,S.seed,S.ledger);S.qi=0;S.buys=[];S.night=null;S.news="";S.settled=false;S.look=null;S.acc=false;S.dn={nail:0,wrong:0,half:0}}
 /*END*/
 const RULES=[["Known goods","The base and every word on the item appear in the Codex."],["Name matches nature","Each word in the name gives exactly one effect line, and a magic item has at most one prefix and one suffix."],["Right range, right gear","Every value sits inside its word's range, and every word is allowed on that kind of gear."],["One mark, one item","The mark isn't already in your Ledger. If it is, the item in front of you is a copy."],["Licensed finders","The license is in date, and the item's depth (its deepest base or word) is no deeper than the license tier. Too deep means stolen. An expired license isn't a crime: refuse it."],["Wear tells the truth","Durability is above 0 and not above its max. The max matches the Codex, plus any durability word. A lower max means field repairs: legal, but worth half."]];
-const NEWS={1:`The Delvers' Guild has licensed your counter in Marrowgate. Tonight the caravan buys clean goods at full appraisal, and the Assessor seizes anything dirty. Upkeep is ${gp(UPKEEP)} a night, and rent of ${gp(RENT)} is due after Day 7.`,2:"Word is out that you pay fair. So do the forgers.",3:"A forger was dragged out of the square for selling blades with impossible numbers.",4:"Every item carries a mark, and your Ledger lists every mark you've bought. A red-bearded man has been asking about your prices.",5:"Sellers now show a delve license. Someone has been asking around about your back door.",6:"The Assessor audits in person tomorrow.",7:"The Assessor is in town, rent is due tonight, and the dupe ring is said to be making one last try."};
+const NEWS = {
+ 1: `Ogden wants ${gp(RENT)} for the stall by the seventh night. Wirt has ${gp(300)} in the till. The caravan pays full appraisal for clean goods at dusk, and keeping the stall costs ${gp(UPKEEP)} each night.`,
+ 2: "Griswold found two names hammered over the same inscription. The cathedral bell still rings, though the sexton is buried.",
+ 3: "A traveler offered Pepin a charm against fire. The healer asked to see the inscription. The man left without his money.",
+ 4: "Cain has seen the same maker’s mark twice. Wirt saw a red-bearded stranger waiting by the footbridge after dark.",
+ 5: "The caravan wants proof that each finder was licensed to descend that far. Down by the creek, Nib has been asking when you close.",
+ 6: "Griswold can give a battered blade an edge again. He cannot put back the iron it has lost. The Assessor arrives tomorrow.",
+ 7: "The last caravan waits outside the cathedral gates. The Assessor has brought the books. Ogden has come for the rent."
+};
 const HOW=`<ul class="how"><li>Tap any word, the base or the mark on an item to check it against the Codex or your Ledger.</li><li>Buy clean items for less than they're worth, or haggle. Tonight the caravan pays full appraisal: the base's value plus each word's.</li><li>Spot a fake? Report it, then point at the tell for the full bounty. Refusing is always safe.</li></ul>`;
 const XI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
 const SEALI=`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#9b2c24"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#5e1712" stroke-width="1.5"/></svg>`;
@@ -488,7 +570,7 @@ const MEDAL=`<svg class="medal" viewBox="0 0 72 72" aria-hidden="true"><defs><li
 const I=(k,c="")=>`<img${c?` class="${c}"`:""} src="img/u-${k}.webp" alt="">`;
 let S,AC=null,TITLE=true,lastOv="",shown=null,raf=0,KB=false,lastStep=-1,PT=0,PT2=0;
 const TKEY="fence-tut";
-/* ---------- tutorial: a scripted practice day with Old Vell ---------- */
+/* ---------- tutorial: a scripted practice day with Wirt ---------- */
 const LESSONS=["Reading an item","Haggling","Unknown words","Extra lines","Impossible numbers","Copies","Licenses","Wear and repairs","The night"];
 const TQ=()=>[
  {name:"Hob",p:"soldier",kind:"honest",ask:240,q:"Found it on floor 2. 240 gold.",it:{b:"Short sword",w:["Keen","of Sinew"],l:[["dmg",28],["str",3]],d:[19,24],k:"51A7C3E9"},lic:null},
@@ -507,8 +589,8 @@ const LK=(at,s,h)=>({at,w:{a:["look"],f:[at=="mark"?"k":at]},s,h});
 const RP=(s="<b>Report</b> it.")=>({at:"report",w:{a:["report"]},s,h:"Tap Report.",hx:RH});
 const PK=(at,f,s,h)=>({at,w:{a:["pick"],f},s,h,hx:PH});
 const TUT=[
- {ls:-1,s:"So you're the one buying my counter. I ran it for forty winters. Before I hand over the keys, let me show you how it's done."},
- {ls:-1,s:"Delvers haul loot up from the dungeon, and you buy it. Each night the Guild caravan pays the full <b>appraisal</b> for anything clean. Forgers, copiers and thieves will try to fool you.",bl:"Open the counter",go:()=>{S.ph="counter";S.qi=0;arrive(S);S.anim=true;snd("bell")}},
+ {ls:-1,s:"Name’s Wirt. I charge adventurers fifty gold just to look at my stock. Since you’re minding my counter, your first lesson’s free."},
+ {ls:-1,s:"Adventurers haul things out of the cathedral and bring them here. The caravan pays full <b>appraisal</b> for clean goods at nightfall. Pay attention. A liar can cost us more than a demon.",bl:"Open the counter",go:()=>{S.ph="counter";S.qi=0;arrive(S);S.anim=true;snd("bell")}},
  {ls:0,at:"name",s:"Every magic item's name is made of words: a <b>prefix</b> (Keen), the <b>base</b> item (Short Sword) and a <b>suffix</b> (of Sinew)."},
  {ls:0,at:"lines",s:"Each word gives <b>exactly one effect line</b>. Keen gives the damage, and of Sinew gives the Strength."},
  {ls:0,...LK("w0","Tap <b>Keen</b> to look it up in the <b>Codex</b>.","Tap the word Keen in the item's name.")},
@@ -560,11 +642,11 @@ const TUT=[
  {ls:7,at:"refuse",w:{a:["refuse"]},s:"At 180g you'd lose 65g. <b>Refuse</b> it.",h:"Refuse this one.",hx:{buy:"You'd get 115g tonight for 180g. Refuse.",counter:"He won't come down far enough to make it pay. Refuse.",report:"Field repairs aren't a crime. Refuse."}},
  {ls:7,s:"That was the last seller. Time to close the shop.",nx:1},
  {ls:8,at:"rows",s:"Night. What you bought sits on the shelf. The caravan pays full appraisal for clean goods, and the <b>Assessor</b> checks everything it carries."},
- {ls:8,at:"seals",s:"Buy something dirty and the Assessor seizes it: you lose what you paid and take a <b>citation</b>. Three citations in a week and the Guild shuts your counter."},
+ {ls:8,at:"seals",s:"Buy something dirty and the Assessor seizes it: you lose what you paid and take a <b>citation</b>. Three citations in a week and the caravan shuts the counter."},
  {ls:8,at:"seg",free:["route"],s:"From Day 5, Nib buys out the back for <b>60%</b> of the appraisal, with no audit. Each item adds 2 <b>heat</b>, and heat makes a raid likelier. Route one if you like."},
  {ls:8,at:"settle",free:["route"],w:{a:["settle"]},s:"<b>Settle the night</b>.",h:"Tap Settle the night."},
- {ls:8,at:"rlist",s:"Each night costs <b>100g upkeep</b>, and meeting the day's <b>Guild order</b> pays a bonus. After Day 7, <b>3,000g rent</b> is due.",go:()=>{S.ph="toutro";S.anim=true}},
- {ls:-1,s:"That's the trade. Each morning brings one new rule, in the order you've just learned. Make the rent, and the counter's yours.",end:1}
+ {ls:8,at:"rlist",s:"Each night costs <b>100g upkeep</b>, and meeting the day's <b>caravan order</b> pays a bonus. After Day 7, <b>3,000g rent</b> is due.",go:()=>{S.ph="toutro";S.anim=true}},
+ {ls:-1,s:"You’ve got the eye for it. Keep Cain’s Codex close, watch the morning notices, and have my three thousand gold ready by the seventh night.",end:1}
 ];
 const TT={name:".tip .nm",lines:".tip .ln",tip:".tip",note:".note",mark:'.tip [data-f="k"]',dur:".tip .dur",slip:".slip",book:".bookb",gold:".gold-res",seals:".seals",streak:".res.hot",rows:".shelf .rows",seg:".rows .irow:first-child .seg",settle:'[data-a="settle"]',rlist:".crier .rlist",haggle:".haggle,[data-a=offer]",deal:".two",buy:'[data-a="buy"]',counter:'[data-a="counter"]',report:'[data-a="report"]',refuse:'[data-a="refuse"]'};
 const tgt=k=>k?[...document.querySelectorAll(TT[k]||`.tip [data-f="${k}"]`)].filter(e=>e.getClientRects().length):[];
@@ -578,7 +660,7 @@ function endTut(begin){try{localStorage.setItem(TKEY,"1")}catch(e){}const mute=S
 const TFREE=["look","book","tab","sound","tnext","tskip","tend","tbegin"];
 function tutGate(a,b){const st=TS();S.thint="";if(!st||TFREE.includes(a)||(st.free||[]).includes(a)||(st.nx&&a=="next"))return true;
  if(st.w&&st.w.a.includes(a)){if(a!="pick"||!st.w.f||st.w.f.includes(b.dataset.f))return true;S.thint=st.h;S.tshake=1;return false}
- S.thint=st.w?((st.hx&&st.hx[a])||st.h):st.nx?"Tap Next seller when you're ready.":"Read Old Vell's note, then tap Next.";S.tshake=1;return false}
+ S.thint=st.w?((st.hx&&st.hx[a])||st.h):st.nx?"Tap Next seller when you're ready.":"Read Wirt's note, then tap Next.";S.tshake=1;return false}
 function tutStep(a,b){const st=TS();if(!st)return;let ok=false;
  if(a=="tnext"&&!st.w){if(st.nx)doNext();if(st.go)st.go();ok=true}
  else if(a=="next"&&st.nx)ok=true;
@@ -587,7 +669,7 @@ function tutStep(a,b){const st=TS();if(!st)return;let ok=false;
 function coach(){const C=$("#coach"),P=$("#spot"),st=!TITLE&&S.tut&&!S.ui.book?TS():null;C.hidden=!st;if(!st){P.hidden=true;return}
  const txt=typeof st.s=="function"?st.s():st.s,ls=st.ls,last=S.qi+1>=S.q.length,isNew=S.tstep!==lastStep;
  const go=st.end?`<button class="btn gold" data-a="tbegin">${I("door")}${realLabel()}</button><button class="btn" data-a="tend">Back to the title</button>`:st.w?`<span class="cdo">Your move</span>`:`<button class="btn gold" data-a="tnext">${st.nx?(last?"Close the shop":"Next seller"):st.bl||"Next"}</button>`;
- C.innerHTML=`<img class="vface" src="img/v-face.webp" alt=""><p class="chead"><b>Old Vell</b>${ls>=0?`<span class="cls">Lesson ${ls+1} of ${LESSONS.length}: ${LESSONS[ls]}</span>`:""}</p><p class="ctext" aria-live="polite">${txt}</p>${S.thint?`<p class="chint" role="alert">${esc(S.thint)}</p>`:""}<div class="cfoot">${st.end?"":`<button class="link cskip" data-a="tskip">Skip tutorial</button>`}<span class="cgo">${go}</span></div>`;
+ C.innerHTML=`<img class="vface" src="img/v-face.webp" alt=""><p class="chead"><b>Wirt</b>${ls>=0?`<span class="cls">Lesson ${ls+1} of ${LESSONS.length}: ${LESSONS[ls]}</span>`:""}</p><p class="ctext" aria-live="polite">${txt}</p>${S.thint?`<p class="chint" role="alert">${esc(S.thint)}</p>`:""}<div class="cfoot">${st.end?"":`<button class="link cskip" data-a="tskip">Skip tutorial</button>`}<span class="cgo">${go}</span></div>`;
  C.dataset.step=S.tstep;C.dataset.at=st.at||"";C.dataset.wait=st.end?"end":st.w?st.w.a.join(","):"tnext";
  if(isNew){C.classList.remove("cin");void C.offsetWidth;C.classList.add("cin");lastStep=S.tstep}
  if(S.tshake){C.classList.remove("cshake");void C.offsetWidth;C.classList.add("cshake");S.tshake=0}
@@ -606,10 +688,10 @@ const save=()=>{if(S.tut)return;try{localStorage.setItem(KEY,JSON.stringify(S))}
 const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function snd(k){if(S.ui.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,tone=(f,st,du,ty="triangle",v=.16)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.001,t+st+du);o.connect(g).connect(AC.destination);o.start(t+st);o.stop(t+st+du+.05)};
  if(k=="coin"){tone(1318,.05,.12);tone(1760,.12,.22)}
- else if(k=="bell"){tone(1046,0,.8,"sine",.1);tone(1568,0,.55,"sine",.05)}
+ else if(k=="bell"){tone(196,0,1.35,"sine",.11);tone(293.7,0,1.1,"sine",.045);tone(466.3,.02,.85,"sine",.028)}
  else if(k=="stamp"){tone(85,0,.2,"sine",.45);const b=AC.createBuffer(1,Math.floor(AC.sampleRate*.08),AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.22;s.buffer=b;s.connect(g).connect(AC.destination);s.start(t)}
- else if(k=="good")[523,659,784].forEach((f,i)=>tone(f,.1+i*.09,.3));
- else if(k=="bad"){tone(196,.05,.25,"square",.06);tone(147,.17,.35,"square",.06)}
+ else if(k=="good")[146.8,220,293.7].forEach((f,i)=>tone(f,.06+i*.09,.48,"triangle",.09));
+ else if(k=="bad"){tone(146.8,.03,.43,"triangle",.12);tone(138.6,.14,.48,"sine",.1)}
  else if(k=="boom"){tone(70,0,.6,"sine",.5);tone(55,.05,.7,"sine",.3)}
  else if(k=="tick")tone(1320,0,.07,"sine",.05)}catch(e){}}
 const fxSound=c=>{const d=c&&c.done;if(!d)return;snd("stamp");if(d.act=="nailed"){snd("good");snd("coin")}else if(d.act=="bought"||d.act=="reported")snd("coin");else if(d.act=="fined"||d.tone=="bad")snd("bad")};
@@ -617,23 +699,24 @@ const hl=(c,f)=>{const d=c.done;if(!d||!["nailed","reported","fined"].includes(d
 const icon=it=>(base(it.b)||base(it.o)||{}).ic;
 const gearType=it=>{const b=base(it.b)||base(it.o);return b?"Magic "+{Weapon:"weapon",Helm:"helm","Body armor":"armor",Shield:"shield",Jewelry:"jewelry"}[b.g]:"Magic item"};
 function hud(){if(TITLE)return"";const tv=shown==null?S.till:shown;
- return `<img class="logo" src="img/logo.webp" alt="The Fence"><div class="rrow"><span class="res">${I("candle")}${S.tut?"<span>Practice</span>":`<span><span class="lg">Day </span>${S.day}<small>/7</small></span><span class="sr"> of 7 days</span>`}</span><span class="res gold-res">${I("coins2")}<span class="tv">${gp(tv)}</span><span class="sr"> in the till</span></span><span class="res seals" title="Citations">${[0,1,2].map(i=>`<img class="${i<S.cit?"":"off"}" src="img/u-seal.webp" alt="">`).join("")}<span class="sr">Citations: ${S.cit} of 3</span></span>${S.nib?`<span class="res" title="Heat">${I("ember")}<span>${S.heat}<small>/8</small></span><span class="sr"> heat</span></span>`:""}${S.streak?`<span class="res hot" title="Streak">${I("blueflame")}<span>${S.streak}</span><span class="sr"> streak</span></span>`:""}<button class="res bookb" data-a="book" aria-label="Open the book: rules, Codex and Ledger">${I("tome")}</button></div>`}
+ const brand = `<img src="img/shop-sigil.svg" alt=""><span>Wirt’s Folly</span>`;
+ return `${S.tut ? `<span class="hud-brand">${brand}</span>` : `<button class="hud-brand" data-a="menu" aria-label="Return to the main menu">${brand}</button>`}<div class="rrow"><span class="res">${I("candle")}${S.tut?"<span>Practice</span>":`<span><span class="lg">Day </span>${S.day}<small>/7</small></span><span class="sr"> of 7 days</span>`}</span><span class="res gold-res">${I("coins2")}<span class="tv">${gp(tv)}</span><span class="sr"> in the till</span></span><span class="res seals" title="Citations">${[0,1,2].map(i=>`<img class="${i<S.cit?"":"off"}" src="img/u-seal.webp" alt="">`).join("")}<span class="sr">Citations: ${S.cit} of 3</span></span>${S.nib?`<span class="res" title="Heat">${I("ember")}<span>${S.heat}<small>/8</small></span><span class="sr"> heat</span></span>`:""}${S.streak?`<span class="res hot" title="Streak">${I("blueflame")}<span>${S.streak}</span><span class="sr"> streak</span></span>`:""}<button class="res bookb" data-a="book" aria-label="Open the book: rules, Codex and Ledger">${I("tome")}</button></div>`}
 const slip=(c,pk,cl)=>{const t=`<b>Delve license</b><span>Tier ${c.lic.tier}</span><span>Valid to Day ${c.lic.exp}</span>`;return pk?`<button class="slip ${cl} pk" data-a="pick" data-f="lic">${t}</button>`:`<div class="slip ${cl}${hl(c,"lic")}">${t}</div>`};
 function stageParts(){let main=null,cls="",side="",sideCls="",over="",night=false;
  if(TITLE)return{spr:"",over:"",night:false};
- if(S.ph=="tintro"||S.ph=="toutro"){main={p:"vell",name:"Old Vell"};cls=S.anim?"in":""}
- else if(S.ph=="morning"){const a=S.day==7;main=a?{p:"assessor",name:"The Assessor"}:S.q[0];cls=S.anim?"in":"";if(a)over=`<p class="bubble">Don't mind me. I'll be watching the books tonight.</p>`}
+ if(S.ph=="tintro"||S.ph=="toutro"){main={p:"wirt",name:"Wirt"};cls=S.anim?"in":""}
+ else if(S.ph=="morning"){const a=S.day==7;main=a?{p:"assessor",name:"The Assessor"}:S.day==1?{p:"wirt",name:"Wirt"}:S.q[0];cls=S.anim?"in":"";if(a)over=`<p class="bubble">Don't mind me. I'll be watching the books tonight.</p>`}
  else if(S.ph=="counter"){const c=S.q[S.qi],d=c.done,nw=d&&!d.shown,taken=d&&["nailed","reported"].includes(d.act),left=d&&["refused","walked"].includes(d.act),pk=S.acc&&!d;
   main=c;cls=!d?(S.anim?"in":""):taken?(nw?"taken":"out"):left?(nw?"gone":"out"):"";if(taken){side="sergeant";sideCls=nw?"in":""}
   over=`<p class="bubble${taken?" rt":""}${S.anim||nw||S.bub?" in":""}">${esc(d?d.say:c.co?c.cs:c.q)}</p><p class="plate"><b>${esc(c.name)}</b><span>Seller ${S.qi+1} of ${S.q.length}</span></p>${c.lic?slip(c,pk,"lic-stage"):""}`}
- else if(S.ph=="night"){night=true;const back=S.buys.some(b=>b.route=="back"),intro=S.day==5&&!S.settled;if(intro||back){main={p:"nib",name:"Nib"};cls=S.anim?"in":"";over=`<p class="bubble${S.anim?" in":""}">${intro?"Anything the Guild wouldn't like? Sixty in the hundred, no questions.":"Pleasure, as always."}</p>`}}
- else if(S.ph=="end"){main={p:{paid:"nib",evicted:"sergeant",suspended:"assessor"}[S.end],name:""};cls=S.anim?"in":"";night=S.end!="paid"}
+ else if(S.ph=="night"){night=true;const back=S.buys.some(b=>b.route=="back"),intro=S.day==5&&!S.settled;if(intro||back){main={p:"nib",name:"Nib"};cls=S.anim?"in":"";over=`<p class="bubble${S.anim?" in":""}">${intro?"Anything the caravan mustn’t see? Sixty in the hundred, no questions.":"Pleasure, as always."}</p>`}else{main={p:"wirt",name:"Wirt"};over=`<p class="plate"><b>Wirt</b><span>Shopkeeper</span></p>`}}
+ else if(S.ph=="end"){main={p:{paid:"wirt",evicted:"sergeant",suspended:"assessor"}[S.end],name:S.end=="paid"?"Wirt":""};cls=S.anim?"in":"";night=S.end!="paid"}
  return{spr:`${main?`<img class="spr ${cls}" src="img/p-${main.p}.webp" alt="${esc(main.name||"")}">`:""}${side?`<img class="spr side ${sideCls}" src="img/p-${side}.webp" alt="The Watch sergeant">`:""}`,over,night}}
 function tip(c,pk){const it=c.it,d=c.done,ic=icon(it),ws=it.w.map((n,i)=>[n,i]),dd=Array.isArray(it.d)?it.d:null,pct=dd?Math.max(0,Math.min(100,Math.round(100*dd[0]/dd[1]))):0,
  fb=(f,lab,t,n,x="")=>pk?`<button class="pk${x}" data-a="pick" data-f="${f}">${lab}</button>`:t?`<button class="wd${x}${hl(c,f)}" data-a="look" data-f="${f}" data-t="${t}" data-n="${esc(n)}">${lab}</button>`:`<span class="${hl(c,f).trim()}" data-f="${f}">${lab}</span>`,
  wb=([n,i])=>fb("w"+i,esc(n),"w",n,S.day==1&&S.qi==0&&!S.ui.looked&&i==0?" pulse":"");
  return `<div class="tip${S.anim?" in":""}${pk?" picking":""}">${pk?`<p class="ribbon">Point at the tell</p>`:""}<div class="thead">${ic?`<div class="sock"><img src="img/i-${ic}.webp" alt=""></div>`:""}<div><p class="nm">${[...ws.filter(([n])=>!isSuf(n)).map(wb),fb("b",esc(cap(it.b)),"b",it.b),...ws.filter(([n])=>isSuf(n)).map(wb)].join(" ")}</p><p class="ty">${gearType(it)}</p></div></div><div class="div"></div>${it.l.map(([s,v],i)=>`<p class="ln">${fb("l"+i,line(s,v))}</p>`).join("")}<div class="div"></div>${dd?`<div class="dur">${fb("d",`Durability ${dd[0]}/${dd[1]}`)}<span class="dbar" aria-hidden="true"><i class="${pct<34?"low":pct<67?"mid":""}" style="width:${pct}%"></i></span></div>`:""}<p>${fb("k",`${SEALI}Mark ${mk(it.k)}`,"m",it.k," mk")}</p>${d&&d.stamp?`<span class="stamp ${d.tone=="good"?"s-good":d.tone=="bad"?"s-bad":d.act=="bought"?"s-buy":"s-meh"}${d.shown?"":" in"}" aria-hidden="true">${d.stamp}</span>`:""}</div>`}
-function note(){const L=S.look;let h;if(!L)return `<p class="note">Tap a word, the base or the mark to check it.</p>`;
+function note(){const L=S.look;let h;if(!L)return `<p class="note">Tap a word or base for Cain’s Codex, or a mark for your Ledger.</p>`;
  if(L.t=="b"){const b=base(L.n);h=b?`<b>${cap(b.n)}</b>: ${b.g.toLowerCase()}, depth ${b.d}, max durability ${b.m||"none"}, ${b.v}g`:`<b>${esc(cap(L.n))}</b>: <span class="no">not in the Codex</span>`}
  else if(L.t=="w"){const w=word(L.n);h=w?`<b>${w.n}</b>: ${w.suf?"suffix":"prefix"}, ${SN[w.s].toLowerCase()} ${rt(w)}, on ${w.a?w.a.map(g=>GEAR[g]).join(", "):"any gear"}, depth ${w.d}, ${w.v}g`:`<b>${esc(L.n)}</b>: <span class="no">not in the Codex</span>`}
  else{const e=S.ledger.filter(e=>e.k==L.n);h=`<b>Mark ${mk(L.n)}</b>: ${e.length?e.map(e=>`bought ${S.tut?"today":"on Day "+e.day} from ${esc(e.who)}`).join("; "):"not in your Ledger"}`}
@@ -646,28 +729,67 @@ function actions(c,pk){const d=c.done,err=S.err?`<p class="err" role="alert">${e
  return `${err}<div class="acts"><button class="btn gold" data-a="buy">${I("purse")}<span>Buy ${gp(c.ask)}</span></button><button class="btn" data-a="counter">${I("scales")}<span>Haggle</span></button><button class="btn" data-a="refuse">${I("glove")}<span>Refuse</span></button><button class="btn blood" data-a="report">${I("magnifier")}<span>Report</span></button></div>`}
 function shelf(){const back=S.buys.some(b=>b.route=="back"),rk=Math.round(raidRisk(S)*100),n=S.buys.length;
  const rows=S.buys.map((b,i)=>{const c=S.q[b.ci],ic=icon(c.it);return `<div class="irow">${ic?`<div class="sock"><img src="img/i-${ic}.webp" alt=""></div>`:""}<div class="rowt"><b>${esc(iname(c.it))}</b><span>from ${esc(c.name)} for ${gp(b.paid)}</span></div>${S.nib?`<div class="seg" role="group" aria-label="Where it goes"><button class="btn" data-a="route" data-i="${i}" data-r="caravan" aria-pressed="${b.route!="back"}">Caravan</button><button class="btn" data-a="route" data-i="${i}" data-r="back" aria-pressed="${b.route=="back"}">Back room</button></div>`:""}</div>`}).join("")||`<p class="idle">You bought nothing today.</p>`;
- return `<div class="dk nt"><div class="shelf"><h2 class="metal">${S.tut?"Night falls":`Night of Day ${S.day}`}</h2>${S.day==5?`<p class="intro">A wiry fixer called Nib leans in at the back door. From tonight you can send any purchase to the back room instead of the caravan: no audit, but each item adds 2 heat, and the more heat, the likelier a raid.</p>`:`<p class="intro">${n?`${n} item${n==1?"":"s"} on the shelf. `:""}The caravan pays full appraisal for clean goods, and the Assessor checks everything it carries.</p>`}<div class="rows">${rows}</div></div><div class="dk-r">${back?`<div class="gauge">${I("ember")}<span>Raid risk tonight</span><b class="${rk>=45?"tb":rk?"tw":"tg"}">${rk}%</b><span class="meter" aria-hidden="true"><i class="${rk>=45?"hi":rk?"md":"lo"}" style="width:${Math.max(rk,2)}%"></i></span></div>`:""}<button class="btn gold wide" data-a="settle">${I("moon")}Settle the night</button></div></div>`}
+ return `<div class="dk nt"><div class="shelf"><h2 class="metal">${S.tut?"Night falls":`Night of Day ${S.day}`}</h2>${S.day==5?`<p class="intro">Nib slips round the side of the stall while Wirt counts the caravan’s coin. From tonight you can send any purchase to the back room instead of the caravan: no audit, but each item adds 2 heat, and the more heat, the likelier a raid.</p>`:`<p class="intro">${n?`${n} item${n==1?"":"s"} on the shelf. `:""}The caravan pays full appraisal for clean goods, and the Assessor checks everything it carries.</p>`}<div class="rows">${rows}</div></div><div class="dk-r">${back?`<div class="gauge">${I("ember")}<span>Raid risk tonight</span><b class="${rk>=45?"tb":rk?"tw":"tg"}">${rk}%</b><span class="meter" aria-hidden="true"><i class="${rk>=45?"hi":rk?"md":"lo"}" style="width:${Math.max(rk,2)}%"></i></span></div>`:""}<button class="btn gold wide" data-a="settle">${I("moon")}Settle the night</button></div></div>`}
 function desk(){if(TITLE)return"";
- if(S.ph=="counter"){const c=S.q[S.qi],pk=S.acc&&!c.done,nt=c.done?"":note();return `<div class="dk"><div class="dk-l">${c.lic?slip(c,pk,"lic-desk"):""}${pk?"":nt}<p class="pin">Today's Guild order<b>${ORD[S.day][0]}</b><span>+${gp(ORD[S.day][1])} if done</span></p></div><div class="dk-c">${tip(c,pk)}${pk?"":nt}</div><div class="dk-r">${actions(c,pk)}</div></div>`}
+ if(S.ph=="counter"){const c=S.q[S.qi],pk=S.acc&&!c.done,nt=c.done?"":note();return `<div class="dk"><div class="dk-l">${c.lic?slip(c,pk,"lic-desk"):""}${pk?"":nt}<p class="pin">Today’s caravan order<b>${ORD[S.day][0]}</b><span>+${gp(ORD[S.day][1])} if done</span></p></div><div class="dk-c">${tip(c,pk)}${pk?"":nt}</div><div class="dk-r">${actions(c,pk)}</div></div>`}
  if(S.ph=="night"&&!S.settled)return shelf();
- if(S.ph=="tintro"||S.ph=="toutro")return `<div class="dk nt"><p class="idle">${S.ph=="tintro"?"Old Vell spreads her battered Codex across the counter.":"Old Vell hangs the keys on their hook, within your reach."}</p></div>`;
+ if(S.ph=="tintro"||S.ph=="toutro")return `<div class="dk nt"><p class="idle">${S.ph=="tintro"?"Wirt sets Cain’s battered Codex beside the scales.":"Wirt taps his crutch against the counter. The next customer is yours."}</p></div>`;
  return `<div class="dk nt"><p class="idle">${S.ph=="end"?"The week is done.":S.ph=="night"?"The shutters are down for the night.":"The counter is swept and the lantern trimmed."}</p></div>`}
 const rev=()=>`<h3>How the day went</h3><div class="scroll"><table class="stack"><thead><tr><th>Seller</th><th>Item</th><th>You</th><th>Truth</th><th>Call</th></tr></thead><tbody>${review(S).map(r=>`<tr><td data-l="Seller">${esc(r.who)}</td><td data-l="Item">${esc(r.item)}</td><td data-l="You">${esc(r.act)}</td><td data-l="Truth">${esc(r.truth)}</td><td data-l="Call" class="${r.tone=="good"?"tg":r.tone=="bad"?"tb":""}">${esc(r.call)}</td></tr>`).join("")}</tbody></table></div>`;
-const rankOf=()=>S.end=="suspended"?"Disgraced fence":S.end=="evicted"?"Gutter pawn":S.till>=3000?"Legend of Marrowgate":S.till>=1800?"Guild darling":S.till>=700?"Licensed fence":"Back-alley broker";
-const summary=()=>`I ran The Fence for a week: ${rankOf()}, ${gp(S.till)} in the till, ${S.st.caught} crooks caught, best streak ${S.best}.`;
+const rankOf=()=>S.end=="suspended"?"Disgraced fence":S.end=="evicted"?"Gutter pawn":S.till>=3000?"Legend of Tristram":S.till>=1800?"Wirt’s right hand":S.till>=700?"Licensed fence":"Back-alley broker";
+const summary=()=>`My week at Wirt’s counter in Tristram: ${rankOf()}, ${gp(S.till)} in the till, ${S.st.caught} crooks caught, best streak ${S.best}.`;
 const resetBtn=(cl="")=>`<button class="btn ${cl}" data-a="reset">${S.sure?"Tap again to start over":"Start a new week"}</button>`;
 function bookOv(){const tab=S.ui.tab||"rules",n=S.tut?6:Math.min(S.day,6),T=[["rules","Rulebook"],["codex","Codex"],["ledger",`Ledger (${S.ledger.length})`]];
  const body=tab=="rules"?`<ol class="rules">${RULES.slice(0,n).map(([t,d],i)=>`<li${i==S.day-1&&!S.tut?' class="new"':""}><b>${t}.</b> ${d}</li>`).join("")}</ol><p>Forged, copied or stolen: report it and point at the tell. Name it right for the full bounty (60g, or 100g for stolen goods); each one in a row raises it, ×1.5, ×2, up to ×3. Point wrong and you get half. Report an honest seller and the Watch fines you 100g.</p>`
- :tab=="codex"?`<div class="scroll"><table><thead><tr><th>Base</th><th>Gear</th><th>Depth</th><th>Max durability</th><th>Value</th></tr></thead><tbody>${B.map(b=>`<tr><td>${b.n}</td><td>${b.g}</td><td class="n">${b.d}</td><td class="n">${b.m||"none"}</td><td class="n">${b.v}g</td></tr>`).join("")}</tbody></table></div><div class="scroll"><table><thead><tr><th>Word</th><th>Effect</th><th>Range</th><th>Allowed on</th><th>Depth</th><th>Value</th></tr></thead><tbody>${W.map(w=>`<tr><td>${w.n}</td><td>${SN[w.s]}</td><td class="n">${rt(w)}</td><td>${w.a?w.a.map(g=>GEAR[g]).join(", "):"any gear"}</td><td class="n">${w.d}</td><td class="n">${w.v}g</td></tr>`).join("")}</tbody></table></div>`
+ :tab=="codex"?`<h3>Cain’s Codex</h3><p class="codex-note">Depths 1–4 lie in the cathedral, 5–8 in the catacombs, and 9–12 in the caves.</p><div class="scroll"><table><thead><tr><th>Base</th><th>Gear</th><th>Depth</th><th>Max durability</th><th>Value</th></tr></thead><tbody>${B.map(b=>`<tr><td>${b.n}</td><td>${b.g}</td><td class="n">${b.d}</td><td class="n">${b.m||"none"}</td><td class="n">${b.v}g</td></tr>`).join("")}</tbody></table></div><div class="scroll"><table><thead><tr><th>Word</th><th>Effect</th><th>Range</th><th>Allowed on</th><th>Depth</th><th>Value</th></tr></thead><tbody>${W.map(w=>`<tr><td>${w.n}</td><td>${SN[w.s]}</td><td class="n">${rt(w)}</td><td>${w.a?w.a.map(g=>GEAR[g]).join(", "):"any gear"}</td><td class="n">${w.d}</td><td class="n">${w.v}g</td></tr>`).join("")}</tbody></table></div>`
  :S.ledger.length?`<ul class="led">${S.ledger.map(e=>{const ic=icon(e.it);return `<li>${ic?`<img src="img/i-${ic}.webp" alt="">`:""}<span><b>${esc(iname(e.it))}</b><br>Mark ${mk(e.k)}, Day ${e.day}, from ${esc(e.who)}</span></li>`}).join("")}</ul>`:`<p>Every mark you buy is listed here.</p>`;
- return `<article class="panel paper book" role="dialog" aria-modal="true" aria-label="The book"><div class="bhead"><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-a="tab" data-k="${k}" aria-selected="${tab==k}">${l}</button>`).join("")}</div><button class="xbtn" data-a="book" aria-label="Close the book">${XI}</button></div>${body}<div class="bfoot"><button class="btn" data-a="sound">${S.ui.mute?"Sound: off":"Sound: on"}</button>${S.tut?"":`<button class="btn" data-a="tlearn">Replay the tutorial</button>${resetBtn()}`}</div></article>`}
-const EMB=Array.from({length:22},(_,i)=>`<i style="left:${(3+i*41%94).toFixed(1)}%;animation-delay:-${(i*.83%9).toFixed(2)}s;animation-duration:${7+i%5*1.3}s;transform:scale(${.6+i%3*.3})"></i>`).join("");
-function overlay(){if(TITLE){const cont=S.day>1||S.ph!="morning",nb=!cont&&!tutDone(),learn=g=>`<button class="btn big${g?" gold shine":""}" data-a="tlearn">${I("tome")}Learn the trade</button>`,btns=nb?`${learn(1)}<button class="btn big" data-a="continue">Begin the week</button>`:`<button class="btn gold big shine" data-a="continue">${I("door")}${cont?`Continue Day ${S.day}`:"Begin the week"}</button>${learn(0)}${cont?resetBtn("big"):""}`;return["title",`<div class="embers" aria-hidden="true">${EMB}</div><div class="titlecard" role="dialog" aria-label="The Fence"><h1 class="sr">The Fence</h1><img class="biglogo" src="img/logo.webp" alt=""><p class="tagline">Seven nights at the buy counter of Marrowgate. Catch the forgers, fence what you dare, make the rent.</p><div class="tbtns">${btns}</div>${nb?`<p class="tnote">New here? Old Vell walks you through a practice day. It takes about six minutes.</p>`:""}<button class="link" data-a="sound">${S.ui.mute?"Sound is off":"Sound is on"}</button></div>`]}
+ return `<article class="panel paper book" role="dialog" aria-modal="true" aria-label="The book"><div class="bhead"><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-a="tab" data-k="${k}" aria-selected="${tab==k}">${l}</button>`).join("")}</div><button class="xbtn" data-a="book" aria-label="Close the book">${XI}</button></div>${body}<div class="bfoot"><button class="btn" data-a="sound">${S.ui.mute?"Sound: off":"Sound: on"}</button>${S.tut||TITLE?"":`<button class="btn" data-a="tlearn">Replay the tutorial</button><button class="btn" data-a="menu">Main menu</button>${resetBtn()}`}</div></article>`}
+const menuGlyph = {
+  book: '<path d="M12 6c-3-2-6-2-9-2v14c3 0 6 0 9 2 3-2 6-2 9-2V4c-3 0-6 0-9 2Zm0 0v14"/>',
+  sound: '<path d="M3 9h4l5-4v14l-5-4H3zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>',
+  muted: '<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>',
+  moon: '<path d="M19 16a8 8 0 0 1-10-11 8.4 8.4 0 1 0 10 11Z"/><path d="m17 3 .7 2.3L20 6l-2.3.7L17 9l-.7-2.3L14 6l2.3-.7z"/>',
+  coins: '<ellipse cx="9" cy="7" rx="6" ry="2.5"/><path d="M3 7v3c0 3 12 3 12 0V7M3 11v3c0 2 4 3 7 2"/><ellipse cx="16" cy="14" rx="5" ry="2.2"/><path d="M11 14v3.2c0 3 10 3 10 0V14"/>'
+};
+const glyph = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${menuGlyph[name]}</svg>`;
+
+function titleScreen(){
+ const returning = S.day > 1 || S.ph != "morning";
+ const firstLesson = !returning && !tutDone();
+ const menuButton = (action, label, icon, primary) =>
+   `<button class="btn menu-action${primary ? " gold" : ""}" data-a="${action}">${I(icon)}<span>${label}</span><i aria-hidden="true"></i></button>`;
+ const lesson = menuButton("tlearn", "Learn the trade", "tome", firstLesson);
+ const week = menuButton("continue", returning ? `Continue Day ${S.day}` : "Begin the week", "door", !firstLesson);
+ return ["title", `<div class="title-scene" aria-hidden="true"></div>
+  <div class="title-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="title-top">
+    <div class="place-mark"><img src="img/shop-sigil.svg" alt=""><span>Tristram</span><span class="province">Khanduras</span></div>
+    <button class="audio-control" data-a="sound" aria-pressed="${!S.ui.mute}" aria-label="Game sound">${glyph(S.ui.mute ? "muted" : "sound")}<span>Sound ${S.ui.mute ? "off" : "on"}</span></button>
+  </div>
+  <div class="menu-scene">
+    <main class="titlecard" aria-label="Main menu">
+      <p class="game-type"><i aria-hidden="true"></i>A Diablo I fan game</p>
+      <h1><img class="biglogo" src="img/logo.webp" alt="Wirt’s Folly"></h1>
+      <div class="title-rule" aria-hidden="true"><i></i></div>
+      <p class="tagline">Wirt buys what comes up from the cathedral. Work his counter, spot the forgeries, and keep his stall open another week.</p>
+      <div class="tbtns">${firstLesson ? lesson + week : week + lesson}</div>
+      ${returning ? `<button class="new-week link" data-a="reset">${S.sure ? "Confirm new week" : "Start a new week"}</button>` : ""}
+    </main>
+    <p class="wirt-caption"><span>Wirt</span><i>The boy merchant</i></p>
+  </div>
+  <footer class="title-foot">
+    <div class="stakes"><span>${glyph("moon")}Seven nights</span><i></i><span>${glyph("coins")}3,000 gold rent</span></div>
+    <button class="guide-control" data-a="book" aria-label="Open the rulebook, Codex and Ledger">${glyph("book")}<span>Rulebook</span><kbd>B</kbd></button>
+  </footer>`];
+}
+
+function overlay(){
  if(S.ui.book)return["book",bookOv()];
- if(S.ph=="morning"){const d=S.day,r=RULES[d-1],o=ORD[d];return["notice",`<article class="panel paper notice" role="dialog" aria-label="Guild notice">${I("seal","wax")}<h2>Day ${d}</h2><h3>${r?r[0]:"Audit day"}</h3><p class="rule">${r?r[1]:"No new rule today. Everything you've learned applies."}</p><p class="news">${NEWS[d]}</p><div class="order"><span>Guild order: <b>${o[0]}</b></span><b>+${gp(o[1])}</b></div>${d==1?HOW:""}<button class="btn gold wide shine" data-a="open">${I("door")}Open the shop</button></article>`]}
- if(S.ph=="night"&&S.settled)return["crier",`<article class="panel paper crier" role="dialog" aria-label="The Marrowgate Crier"><p class="mast">The Marrowgate Crier</p><p class="hl">${esc(S.news)}</p><p class="sub">${S.tut?"The practice day":`Day ${S.day}`}. The fence's till stands at ${gp(S.till)}${S.best>1?`, and the best streak so far is ${S.best}`:""}.</p><h3>Tonight</h3><ul class="rlist">${S.night.map(([t,s])=>`<li class="${t=="good"?"tg":t=="bad"?"tb":""}">${esc(s)}</li>`).join("")}</ul>${rev()}${S.tut?"":`<button class="btn gold wide" data-a="${S.end?"end":"morning"}">${I(S.end?"door":"candle")}${S.end?"See how the week went":`Open Day ${S.day+1}`}</button>`}</article>`]
- if(S.ph=="end"){const E={paid:["You made rent",`The Fence stays open another week, with ${gp(S.till)} left after rent.`],evicted:["The Guild takes the counter",`Rent was ${gp(RENT)} and the till held ${gp(S.till)}.`],suspended:["License suspended","Three citations in one week. The Guild closes your counter."]}[S.end];
-  return["end",`<article class="panel iron endcard" role="dialog" aria-label="End of the week"><h2 class="metal">${E[0]}</h2><p>${E[1]}</p><div class="rankbox">${MEDAL}<div><p style="color:var(--dim)">Your rank</p><p class="rank metal">${rankOf()}</p></div></div><div class="figs"><div>Till<b>${gp(S.till)}</b></div><div>Bounties<b>${gp(S.st.bounty)}</b></div><div>Crooks caught<b>${S.st.caught}</b></div><div>Best streak<b>${S.best}</b></div><div>Guild orders<b>${S.st.orders} of 7</b></div><div>Seized from you<b>${S.st.seized}</b></div><div>Wrong reports<b>${S.st.wrong}</b></div><div>Back-room deals<b>${S.st.back}</b></div></div><div class="two"><button class="btn gold" data-a="copy">${S.copied?"Copied":"Copy your week"}</button><button class="btn" data-a="restart">${I("door")}Play again</button></div></article>`]}
+ if(TITLE)return titleScreen();
+ if(S.ph=="morning"){const d=S.day,r=RULES[d-1],o=ORD[d];return["notice",`<article class="panel paper notice" role="dialog" aria-label="Tristram caravan notice">${I("seal","wax")}<p class="notice-source">Tristram caravan</p><h2>Day ${d}</h2><h3>${r?r[0]:"Audit day"}</h3><p class="rule">${r?r[1]:"No new rule today. Everything you've learned applies."}</p><p class="news">${NEWS[d]}</p><div class="order"><span>Caravan order: <b>${o[0]}</b></span><b>+${gp(o[1])}</b></div>${d==1?HOW:""}<button class="btn gold wide shine" data-a="open">${I("door")}Open the shop</button></article>`]}
+ if(S.ph=="night"&&S.settled)return["crier",`<article class="panel paper crier" role="dialog" aria-label="The Tristram Crier"><p class="mast">The Tristram Crier</p><p class="hl">${esc(S.news)}</p><p class="sub">${S.tut?"The practice day":`Day ${S.day}`}. Wirt’s till stands at ${gp(S.till)}${S.best>1?`, and the best streak so far is ${S.best}`:""}.</p><h3>Tonight</h3><ul class="rlist">${S.night.map(([t,s])=>`<li class="${t=="good"?"tg":t=="bad"?"tb":""}">${esc(s)}</li>`).join("")}</ul>${rev()}${S.tut?"":`<button class="btn gold wide" data-a="${S.end?"end":"morning"}">${I(S.end?"door":"candle")}${S.end?"See how the week went":`Open Day ${S.day+1}`}</button>`}</article>`]
+ if(S.ph=="end"){const E={paid:["You made rent",`Wirt pockets the rent. His stall stays open another week, with ${gp(S.till)} left after rent.`],evicted:["The caravan claims the stall",`Rent was ${gp(RENT)} and the till held ${gp(S.till)}.`],suspended:["License suspended","Three citations in one week. The caravan strikes Wirt’s stall from its rolls."]}[S.end];
+  return["end",`<article class="panel iron endcard" role="dialog" aria-label="End of the week"><h2 class="metal">${E[0]}</h2><p>${E[1]}</p><div class="rankbox">${MEDAL}<div><p style="color:var(--dim)">Your rank</p><p class="rank metal">${rankOf()}</p></div></div><div class="figs"><div>Till<b>${gp(S.till)}</b></div><div>Bounties<b>${gp(S.st.bounty)}</b></div><div>Crooks caught<b>${S.st.caught}</b></div><div>Best streak<b>${S.best}</b></div><div>Caravan orders<b>${S.st.orders} of 7</b></div><div>Seized from you<b>${S.st.seized}</b></div><div>Wrong reports<b>${S.st.wrong}</b></div><div>Back-room deals<b>${S.st.back}</b></div></div><div class="two"><button class="btn gold" data-a="copy">${S.copied?"Copied":"Copy your week"}</button><button class="btn" data-a="restart">${I("door")}Play again</button></div></article>`]}
  return["",""]}
 function burst(v){const g=$(".gold-res"),src=$(".tip")||$("#desk");if(!g||!src)return;const a=(v>0?src:g).getBoundingClientRect(),b=(v>0?g:src).getBoundingClientRect(),L=$("#fxl"),n=Math.min(12,3+Math.round(Math.abs(v)/70));
  for(let i=0;i<n;i++){const c=document.createElement("img");c.src="img/u-coins2.webp";c.alt="";c.className="coin";const x0=a.left+a.width/2+(Math.random()-.5)*80,y0=a.top+a.height/2+(Math.random()-.5)*40,dx=b.left+b.width/2-x0,dy=b.top+b.height/2-y0;c.style.left=x0-15+"px";c.style.top=y0-15+"px";L.appendChild(c);
@@ -676,12 +798,21 @@ function cine(t){const e=document.createElement("div");e.className="cine";e.inne
 function count(){cancelAnimationFrame(raf);const from=shown==null?S.till:shown,to=S.till;if(from==to||still()){shown=to;return}const t0=performance.now();
  const step=t=>{const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);shown=Math.round(from+(to-from)*e);const el=$(".tv");if(el)el.textContent=gp(shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function draw(){const G=$("#game"),fk=fkey(document.activeElement);G.classList.toggle("t",TITLE);$("#hud").innerHTML=hud();const sp=stageParts();$("#spr").innerHTML=sp.spr;$("#sto").innerHTML=sp.over;$("#stage").classList.toggle("night",sp.night);$("#desk").innerHTML=desk();
- const[kind,html]=overlay(),O=$("#ov"),changed=kind!=lastOv;O.innerHTML=html;O.className=kind?"ov-"+kind+(changed?" anim":""):"";lastOv=kind;
+ const [kind,html]=overlay(), O=$("#ov"), changed=kind!=lastOv, closedBook=lastOv=="book";
+ O.innerHTML=html;O.className=kind?"ov-"+kind+(changed?" anim":""):"";lastOv=kind;
+ for(const id of ["#hud","#stage","#desk"])$(id).inert=Boolean(kind);
  const reduce=still(),g=$(".gold-res");
  for(const v of S.fx){if(g){const s=document.createElement("span");s.className="fxt "+(v>0?"up":"dn");s.textContent=(v>0?"+":"−")+gp(Math.abs(v));g.appendChild(s)}if(!reduce)burst(v)}
  if(S.shake&&!reduce){G.classList.remove("shake");void G.offsetWidth;G.classList.add("shake");snd("boom")}
  if(S.cine&&!reduce)cine(S.cine);
- if(KB){let f=null;if(changed)f=kind?O.querySelector("[data-a]"):$("#desk [data-a]");else if(fk)f=[...document.querySelectorAll("[data-a]")].find(e=>fkey(e)==fk&&e.offsetParent);if(f)f.focus({preventScroll:true})}
+ if(KB){
+  let focus;
+  if(!changed && fk)focus=[...document.querySelectorAll("[data-a]")].find(e=>fkey(e)==fk&&e.offsetParent);
+  else if(kind=="title")focus=O.querySelector(closedBook ? ".guide-control" : ".tbtns button");
+  else if(kind)focus=O.querySelector("[data-a]");
+  else focus=$(closedBook ? ".bookb" : "#desk [data-a]");
+  focus?.focus({preventScroll:true});
+ }
  if(!TITLE)count();
  S.fx=[];S.anim=false;S.shake=false;S.cine="";S.bub=false;S.copied=false;const c=S.q[S.qi];if(S.ph=="counter"&&c&&c.done)c.done.shown=true;save();coach()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!S)return;const a=b.dataset.a,c=S.q[S.qi];if(a!="reset")S.sure=false;
@@ -690,7 +821,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  if(a=="look"){S.look={t:b.dataset.t,n:b.dataset.n};S.ui.looked=true}
  else if(a=="tab")S.ui.tab=b.dataset.k;
  else if(a=="book")S.ui.book=!S.ui.book;
- else if(a=="sound")S.ui.mute=!S.ui.mute;
+ else if(a=="sound"){S.ui.mute=!S.ui.mute;if(!S.ui.mute)snd("bell")}
+ else if(a=="menu"){TITLE=true;S.ui.book=false}
  else if(a=="tlearn")startTut();
  else if(a=="tskip"||a=="tend")endTut(false);
  else if(a=="tbegin")endTut(true);
@@ -713,7 +845,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  if(S.tut&&!TITLE)tutStep(a,b);
  draw()});
 document.addEventListener("input",e=>{if(e.target.id=="off"){S.ctr=+e.target.value;$("#offv").textContent=gp(S.ctr)}});
-document.addEventListener("keydown",e=>{KB=true;if(e.key=="Escape"&&S&&S.ui.book){S.ui.book=false;draw()}},true);
+document.addEventListener("keydown",e=>{
+ KB=true;
+ if(!S||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(e.key=="Escape"&&S.ui.book){S.ui.book=false;draw()}
+ else if(e.key.toLowerCase()=="b"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
+  e.preventDefault();S.ui.book=!S.ui.book;draw();
+ }
+},true);
 document.addEventListener("pointerdown",()=>{KB=false},true);
 $("#dust").innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(6+i*37%88).toFixed(1)}%;top:${(12+i*53%70).toFixed(1)}%;animation-delay:-${(i*.7).toFixed(1)}s;animation-duration:${7+i%5}s"></i>`).join("");
 function start(d){let s=d&&d.v==2?d:null;if(s)TITLE=false;else s=realSave();S=s||fresh();S.ui=S.ui||{};S.ui.book=false;S.anim=true;shown=S.till;draw()}

@@ -53,12 +53,31 @@ with sync_playwright() as p:
         if not vis(pg, ".btn.gold[data-a=tlearn]").count():
             fails.append(f"{tag}: Learn the trade is not the main button on a first visit")
         pg.screenshot(path=f"{out}/{tag}-t00-title.png")
+        # Title controls work before opening the stall and remember the sound setting.
+        pg.get_by_role("heading", name="Wirt’s Folly").wait_for()
+        sound = pg.get_by_role("button", name="Game sound")
+        sound.click()
+        pg.reload()
+        if sound.get_attribute("aria-pressed") != "false":
+            fails.append(f"{tag}: sound setting was lost on reload")
+        vis(pg, ".guide-control").click()
+        pg.get_by_role("tab", name="Codex").click()
+        pg.get_by_role("heading", name="Cain’s Codex").wait_for()
+        pg.keyboard.press("Escape")
+        if not vis(pg, ".guide-control").evaluate("el => document.activeElement === el"):
+            fails.append(f"{tag}: closing the book did not restore keyboard focus")
+        pg.keyboard.press("b")
+        pg.get_by_role("dialog", name="The book").wait_for()
+        pg.keyboard.press("Escape")
         # now a returning player with a Day 3 save
         pg.evaluate("s=>localStorage.setItem('fence-demo-2',s)", real)
         pg.reload()
         pg.wait_for_timeout(1200)
         vis(pg, "[data-a=tlearn]").click()
         pg.wait_for_timeout(2300)
+        pg.get_by_role("img", name="Wirt", exact=True).wait_for()
+        if vis(pg, "#coach .chead b").inner_text() != "Wirt":
+            fails.append(f"{tag}: the practice day has the wrong shopkeeper")
         probes = {"look": False, "pick": False, "refuse": False}
         seen = set()
         for i in range(140):
@@ -144,3 +163,5 @@ with sync_playwright() as p:
     b.close()
 print("errors:", errors or "none")
 print("fails:", fails or "none")
+if errors or fails:
+    sys.exit(1)
