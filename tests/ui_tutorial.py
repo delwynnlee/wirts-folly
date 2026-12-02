@@ -60,11 +60,11 @@ with sync_playwright() as p:
         pg.reload()
         if sound.get_attribute("aria-pressed") != "false":
             fails.append(f"{tag}: sound setting was lost on reload")
-        vis(pg, ".guide-control").click()
+        vis(pg, ".title-foot [data-a=book]").click()
         pg.get_by_role("tab", name="Codex").click()
         pg.get_by_role("heading", name="Cain’s Codex").wait_for()
         pg.keyboard.press("Escape")
-        if not vis(pg, ".guide-control").evaluate("el => document.activeElement === el"):
+        if not vis(pg, ".title-foot [data-a=book]").evaluate("el => document.activeElement === el"):
             fails.append(f"{tag}: closing the book did not restore keyboard focus")
         pg.keyboard.press("b")
         pg.get_by_role("dialog", name="The book").wait_for()

@@ -16,7 +16,7 @@ A week is seven days. The first six mornings each add one rule, and after Day 7 
 2. **Name the tell.** Suspicion isn't enough. A report pays in full only when you point at the part of the item that breaks the rule, so the game rewards understanding rather than guessing.
 3. **Greed against caution.** Profit comes from buying cheap. Bounties come from accusing. Both have a cost when you're wrong: a seized item and a citation, or a fine. Refusing is always safe, and its only cost is the profit you didn't make.
 4. **One new rule a day.** The rulebook grows while the sellers get craftier, so the week teaches itself.
-5. **Items are seeds.** Every item is assembled from words and stamped with a unique mark. That is what makes forgeries, copies and stolen goods possible as systems rather than scripted tricks.
+5. **Items have marks.** Each magic or unique item carries an eight-digit maker’s mark. A copy carries the same mark as the item in the Ledger.
 6. **Every piece of the screen is an object.** The item card is a framed tooltip on an oak desk, licenses are parchment slips, citations are wax seals and the news arrives as a broadsheet.
 
 ## 3. The week at a glance
@@ -91,7 +91,7 @@ Forgers also use words and bases that look plausible but aren't in the Codex:
 - **Suffixes:** of Valor, of Embers, of the Mire
 - **Bases:** Great falchion, Bone wand, War scythe, Tower helm, Bone mail, Spiked targe, Torc
 
-### 4.4 Derived numbers
+### 4.4 Magic item appraisals
 
 - **Depth** is the deepest of the item's base and words.
 - **Appraisal** is the base's value plus each word's value. A field-repaired item appraises at half.
@@ -103,12 +103,21 @@ The engine picks a base, then a prefix (60% chance) and a suffix (70% chance, or
 
 Before Day 5, items reach depth 3 on Day 1, rising to depth 6 by Day 4. From Day 5, an honest seller's item is never deeper than their license tier.
 
+### 4.6 Gold uniques
+
+Cain’s Book of Uniques contains all 90 named equipment entries in the original Diablo table, including its nine quest rewards. Each entry records the base item, powers, maximum durability and original quest where applicable. Search by name, base type, equipment family or quest. A gold name at the counter opens the same entry.
+
+The first seller offers either the Butcher’s Cleaver or the Ring of Truth at a price the starting till can cover. On Days 2, 3, 4, 5 and 7, one seller offers another unique from a seeded weekly shuffle. At least one of those sellers swaps a real inscription for a false power. Fixed damage spans stay intact, while variable bonuses such as the Hammer of Jholm’s +4% to +10% damage are rolled per item. A purchased relic can reappear with a copied mark.
+
+Wirt appraises a clean unique at four times the square root of its original listed gold value, rounded to the shop’s normal price increment. Its license tier is the original minimum unique level divided by four, rounded up. These are local trading rules. The Codex lists both numbers. Jewelry has no wear, indestructible items retain that property, and worn equipment uses its original maximum durability.
+
 ## 5. The six rules
 
 | Day | Rule | Broken by | The tell to point at | What it is |
 | ---: | --- | --- | --- | --- |
 | 1 | **Known goods** | a base or word that isn't in the Codex | the unknown base or word, or its line | forgery |
 | 2 | **Name matches nature** | an effect line no word explains, a missing line, or two prefixes or two suffixes | the unexplained line or the extra word | forgery |
+| 2 | | a unique’s inscription disagrees with the recorded power or roll range | the false inscription | forgery |
 | 3 | **Right range, right gear** | a value outside its word's range, or a word on gear it never appears on | the line or the word | forgery |
 | 4 | **One mark, one item** | a mark that's already in your Ledger | the mark | copy (duped item) |
 | 5 | **Licensed finders** | an item deeper than the license tier | the license, or the too-deep word or base | stolen goods |
@@ -226,11 +235,11 @@ The engine test plays 2,000 weeks with each of five bot players.
 
 | Bot | Plays like | Paid rent | Evicted | Suspended | Median till before rent |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Perfect | catches every fake, always names the tell, haggles to the floor | 100% | 0% | 0% | 6,430g |
-| Careful human | misses 5% of fakes, names the tell 85% of the time | 89% | 5% | 6% | 4,175g |
-| Average human | misses 12%, names the tell 70% | 43% | 21% | 35% | 3,255g |
-| Sloppy | misses 25%, names the tell 50% | 4% | 16% | 80% | 2,535g |
-| Fence | perfect, and sells stolen goods to Nib when it pays and heat is low | 100% | 0% | 0% | 6,650g |
+| Perfect | catches every fake, always names the tell, haggles to the floor | 100% | 0% | 0% | 6,620g |
+| Careful human | misses 5% of fakes, names the tell 85% of the time | 89.2% | 5.4% | 5.4% | 4,195g |
+| Average human | misses 12%, names the tell 70% | 43.3% | 23.6% | 33.2% | 3,260g |
+| Sloppy | misses 25%, names the tell 50% | 3.5% | 16.3% | 80.3% | 2,405g |
+| Fence | perfect, and sells stolen goods to Nib when it pays and heat is low | 100% | 0% | 0% | 6,835g |
 
 The targets: a careful player should usually make rent, an average player about half the time, and a sloppy player almost never. The back room should be a gamble that pays a skilled fence only a little, about 3% more than playing straight.
 
@@ -279,11 +288,11 @@ The split between stage and desk adapts to the screen shape. Tall phones give th
 
 The menu shows Wirt at his stall with his wooden leg and a coin held to the lantern. Its wordmark is separately painted so the scene can be recomposed for portrait displays. At the counter, transparent character sprites stand against an empty moonlit square, with a clear sightline to the cathedral. Wirt appears as the tutor, on the first morning, at the closing counter, and when the rent is paid.
 
-The art set includes the title and shop scenes, Wirt and twenty visitors, eleven equipment sprites, twelve interface objects, an iron frame and weathered oak and vellum textures. Runtime raster artwork is served as WebP.
+The art set includes the title and shop scenes, Wirt and twenty visitors, eleven ordinary equipment sprites, 90 unique item paintings, twelve interface objects, an iron frame and weathered oak and vellum textures. Runtime raster artwork is served as WebP.
 
 ### 11.3 Type and colour
 
-Cinzel is used for controls and nameplates, Alegreya Sans for reading, and IM Fell English for speech. UnifrakturMaguntia sets the Tristram Crier’s masthead. The interface pairs charcoal iron with tarnished brass and oxblood. Item names use a muted magic blue. The fonts ship with the game.
+Cinzel is used for controls and nameplates, Alegreya Sans for reading, and IM Fell English for speech. UnifrakturMaguntia sets the Tristram Crier’s masthead. The interface pairs charcoal iron with tarnished brass and oxblood. Magic item names appear in muted blue and unique names in antique gold. The fonts ship with the game.
 
 ### 11.4 Feedback
 
@@ -305,7 +314,7 @@ Sound is synthesized with WebAudio: coin, bell, stamp, success, failure, boom an
 
 ## 12. Technical design
 
-- **Static browser game.** The engine, interface, tutorial and styling live in `index.html`. Images and fonts load from adjacent folders. A browser can play the checkout directly or over HTTP without a build step.
+- **Static browser game.** The engine, interface, tutorial and styling live in `index.html`. The unique catalog loads from the adjacent `unique-items.js` file. Images and fonts ship with the game. A browser can play the checkout directly or over HTTP without a build step.
 - **Engine and interface.** The engine (between `/*ENGINE*/` and `/*END*/`) is a set of plain functions over a state object. They generate a day's queue, check an item against the rules, apply an action and settle a night. The interface re-renders from that state after every action, using event delegation on `data-a` attributes.
 - **Deterministic.** Randomness comes from a seeded mulberry32 generator. Each day's sellers are seeded from the week's seed and the day number, and so is each night's raid roll, so a seed always replays the same week.
 - **Generate and verify.** Sellers are kept only when the rule check finds exactly their intended problem (see 6.4).
@@ -326,7 +335,6 @@ Sound is synthesized with WebAudio: coin, bell, stamp, success, failure, boom an
 
 ## 14. Open questions
 
-- **More of the item list.** More bases and words, and unique items, would deepen later weeks.
 - **Beyond one week.** Rising rent, reputation with the caravan and the Watch, and returning characters.
 - **Atmosphere.** Ambient sound and music; the current sounds are simple tones.
 - **Difficulty.** An easier rent or a hint toggle for newcomers, and a harder week for experts.
