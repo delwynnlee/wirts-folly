@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Fence demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Cinzel:wght@600;700;900&family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&display=swap">
+<link rel="preload" as="image" href="img/shop.webp">
+<link rel="preload" as="image" href="img/frame.webp">
+<link rel="preload" as="image" href="img/logo.webp">
+<style>
+/* VOICE a premium game screen: dark, lamplit, tactile, with a little gallows humour
+   IDEA a fence's booth in the spirit of a document-inspection game: the shop view above, your desk below, every UI piece a painted object
+   PICTURE the painted shop composed to the counter line, the seller behind it with a speech bubble, a framed item tooltip lying on the oak desk
+   COLOUR soot, oxblood and oak from the painting; tarnished gold for metal and the main action; magic blue for item names; parchment for paper things
+   TYPE Cinzel 700/900 for titles and plates, Alegreya Sans for text, IM Fell English for speech and news, UnifrakturMaguntia for the Crier
+   LAYOUT one fixed screen: status strip, stage, desk; landscape desk in three columns (slip and notes, tooltip, actions); portrait desk stacked with the actions docked at the thumb */
+:root{color-scheme:dark;--ink:#f3e8d4;--dim:#c2b092;--brass:#c9a45c;--pi:#2b1d15;--magic:#a9b3ff;--good:#93d69e;--bad:#ff8c7a;--amber:#e8c66e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#0a0706}
+body{color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+p{margin:0}
+img{-webkit-user-drag:none;user-select:none}
+:focus-visible{outline:3px solid var(--magic);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tg{color:var(--good)}
+.tb{color:var(--bad)}
+.tw{color:var(--amber)}
+
+/* the screen */
+#game{position:relative;height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,36fr) minmax(0,64fr);overflow:hidden;background:#0a0706}
+@media(max-aspect-ratio:10/19){#game{grid-template-rows:auto minmax(0,40fr) minmax(0,60fr)}}
+@media(max-aspect-ratio:1/1) and (max-height:720px){#game{grid-template-rows:auto minmax(0,31fr) minmax(0,69fr)}}
+@media(max-aspect-ratio:1/1) and (min-width:600px){#game{grid-template-rows:auto minmax(0,48fr) minmax(0,52fr)}}
+@media(min-aspect-ratio:1/1) and (min-width:760px){#game{grid-template-rows:auto minmax(0,52fr) minmax(0,48fr)}}
+@media(max-height:540px){#game{grid-template-rows:auto minmax(0,30fr) minmax(0,70fr)}}
+#game.shake{animation:shake .4s}
+@keyframes shake{15%{transform:translate(-8px,3px)}30%{transform:translate(7px,-3px)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-1px)}80%{transform:translate(-2px,1px)}}
+#game.t .hud{display:none}
+
+/* buttons: carved, metal-rimmed */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px;border:1px solid #0a0605;border-radius:10px;background:linear-gradient(#4a372c,#2a1b15 52%,#1b110d);color:#f3e6cf;font:700 16px/1.15 Cinzel,Georgia,serif;text-shadow:0 1px 0 #000;box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 1px 0 #ffffff30,inset 0 -2px 4px #0007,0 3px 0 #050303,0 6px 14px #000a;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.2)}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 1px 0 #ffffff30,0 1px 0 #050303,0 3px 8px #000a}
+.btn img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 2px #000b)}
+.btn svg{width:22px;height:22px}
+.gold{border-color:#3b2508;background:linear-gradient(#fbe6a6,#d6a74b 48%,#a2722a 52%,#c79a4a);color:#2a1606;text-shadow:0 1px 0 #ffeab5aa;box-shadow:inset 0 0 0 1px #fff2c488,inset 0 1px 0 #fffbe8,inset 0 -2px 4px #6b4512aa,0 3px 0 #3b2508,0 8px 18px #000b}
+.blood{border-color:#2a0806;background:linear-gradient(#d2584a,#992f25 50%,#6c1c16);color:#fff0e8;box-shadow:inset 0 0 0 1px #ffab9b88,inset 0 1px 0 #ffffff40,inset 0 -2px 4px #3a0a07aa,0 3px 0 #2a0806,0 8px 18px #000b}
+.wide{display:flex;width:min(100%,640px);min-height:56px;margin:0 auto}
+.shine{overflow:hidden}
+.shine::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:35%;background:linear-gradient(100deg,transparent,#fffbe999 50%,transparent);transform:skewX(-20deg);animation:shine 5s 1.4s infinite;pointer-events:none}
+@keyframes shine{0%{left:-60%}24%,100%{left:140%}}
+.metal{background:linear-gradient(#fff5d6,#ecc874 42%,#a5752c 52%,#f1d590 78%,#b98b3c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 10px #0008)}
+
+/* status strip */
+.hud{position:relative;z-index:30;display:flex;align-items:center;gap:8px;padding:6px max(10px,2vw);padding-top:max(6px,env(safe-area-inset-top));background:linear-gradient(#000c,#000a),url(img/t-wood.webp) center/420px,#1a100b;box-shadow:0 2px 0 #7a5a2e,0 3px 0 #0a0605,0 8px 20px #000e}
+.logo{height:42px;width:auto;margin-right:auto;filter:drop-shadow(0 2px 3px #000)}
+.rrow{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.res{position:relative;display:inline-flex;align-items:center;gap:5px;height:42px;padding:0 13px 0 5px;border:0;border-radius:999px;background:linear-gradient(#24180f,#0d0806);box-shadow:inset 0 0 0 1px #c9a45c70,inset 0 3px 8px #000e,0 1px 0 #ffffff12;color:#f7e6c2;font:700 16px/1 Cinzel,Georgia,serif;white-space:nowrap}
+.res img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 2px 2px #000c)}
+.res small{color:var(--dim);font-size:12px}
+.res.hot{color:#cfd5ff}
+.seals{gap:2px;padding:0 9px 0 7px}
+.seals img{width:26px;height:26px}
+.seals img.off{filter:grayscale(1) brightness(.62) contrast(.9);opacity:.7}
+.bookb{justify-content:center;width:48px;padding:0}
+.bookb img{width:34px;height:34px}
+.bookb:hover{box-shadow:inset 0 0 0 1px #f0d08a,inset 0 3px 8px #000e}
+.fxt{position:absolute;left:50%;top:100%;z-index:5;font:700 15px Cinzel,Georgia,serif;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px #000,0 0 8px #000;animation:fxt 1.6s ease-out forwards}
+.fxt.up{color:var(--good)}
+.fxt.dn{color:var(--bad)}
+@keyframes fxt{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,20px);opacity:0}}
+@media(max-width:600px){.hud .logo,.lg{display:none}.rrow{flex:1;justify-content:flex-start;gap:6px}.res{height:38px;padding:0 9px 0 3px;font-size:15px}.res img{width:28px;height:28px}.seals{padding:0 7px 0 6px}.seals img{width:20px;height:20px}.bookb{position:absolute;right:10px;top:calc(100% + 12px);width:48px;height:48px;padding:0;box-shadow:inset 0 0 0 1px #c9a45c99,inset 0 3px 8px #000e,0 4px 12px #000c}}
+
+/* the stage: the painted shop, composed so its counter line meets the desk */
+.stage{position:relative;overflow:hidden;container-type:size;background:#120c0a;--ih:max(132.63cqh,42.71cqw);--sx:50%}
+@media(max-aspect-ratio:1/1){.stage{--sx:60%}}
+.stage .bg{position:absolute;left:50%;bottom:calc(var(--ih)*-.246);height:var(--ih);width:auto;max-width:none;transform:translateX(-50%);transition:filter .8s}
+.stage.night .bg{filter:brightness(.4) saturate(.6) hue-rotate(-8deg)}
+#spr,#sto{position:absolute;inset:0;pointer-events:none}
+#sto{z-index:3}
+#sto>*{pointer-events:auto}
+.spr{position:absolute;left:var(--sx);bottom:calc(var(--ih)*-.096);height:calc(var(--ih)*.72);width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 0 18px #000b)}
+.stage.night .spr{filter:brightness(.7) drop-shadow(0 0 18px #000c)}
+.spr.side{left:max(1%,calc(var(--sx) - var(--ih)*1.007));height:calc(var(--ih)*.66);transform:none}
+.spr.in{animation:enter .55s ease-out}
+.spr.side.in{animation:enterL .55s ease-out}
+.spr.gone{animation:leave .6s ease-in forwards}
+.spr.taken{animation:taken .8s ease-in forwards}
+.spr.out{opacity:0}
+@keyframes enter{from{opacity:0;transform:translateX(-50%) translateY(6%) scale(.92)}}
+@keyframes enterL{from{opacity:0;transform:translateX(-40%)}}
+@keyframes leave{to{opacity:0;transform:translateX(-50%) translateY(3%) scale(.86)}}
+@keyframes taken{to{opacity:0;transform:translateX(40%) rotate(8deg)}}
+.glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at calc(50% - var(--ih)*.92) calc(100cqh - var(--ih)*.556),#ffc77a66,#ffc77a1a 22%,transparent 48%);mix-blend-mode:screen;animation:flicker 3.4s infinite}
+.stage.night .glow{opacity:.35;animation:none}
+@keyframes flicker{0%,100%{opacity:.85}12%{opacity:1}20%{opacity:.74}35%{opacity:.96}52%{opacity:.8}70%{opacity:1}84%{opacity:.88}}
+.dust{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.dust i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe7b3;box-shadow:0 0 6px #ffd58a;opacity:0;animation:drift 8s linear infinite}
+@keyframes drift{0%{transform:translate(0,0);opacity:0}15%{opacity:.75}85%{opacity:.4}100%{transform:translate(40px,-70px);opacity:0}}
+.stage::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(125% 100% at 50% 35%,transparent 55%,#000c),linear-gradient(transparent 82%,#0006)}
+.bubble{position:absolute;right:calc(100% - var(--sx) + var(--ih)*.13);bottom:calc(var(--ih)*.4);max-width:min(38cqw,330px);padding:10px 14px;border-radius:16px;background:url(img/t-parchment.webp) center/300px,#ecdfc6;color:var(--pi);font:italic 16px/1.3 "IM Fell English",Georgia,serif;box-shadow:0 6px 18px #000c}
+.bubble::after{content:"";position:absolute;right:-7px;bottom:16px;width:16px;height:16px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+.bubble.rt{right:auto;left:calc(var(--sx) + var(--ih)*.13)}
+.bubble.rt::after{right:auto;left:-7px}
+.bubble.in{animation:pop .35s .25s backwards cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@media(max-aspect-ratio:1/1){.bubble{left:10px;right:auto;max-width:calc(var(--sx) - var(--ih)*.1 - 12px);bottom:auto;top:12px}.bubble::after{bottom:auto;top:22px}.bubble.rt{left:auto;right:68px;max-width:min(56%,240px)}}
+@media(min-width:760px){.bubble{padding:12px 16px;font-size:18px}}
+.plate{position:absolute;left:max(10px,3cqw);bottom:10px;padding:6px 16px 7px;border-radius:6px;background:linear-gradient(#f1d58e,#c0934a 46%,#93692a 54%,#cfa458);color:#2a1606;line-height:1.1;text-align:left;box-shadow:inset 0 0 0 1px #fff2c477,0 2px 0 #3b2508,0 8px 18px #000c}
+.plate b{display:block;font:900 17px Cinzel,Georgia,serif;text-shadow:0 1px 0 #ffeab9}
+.plate span{font-size:13px;font-weight:700;color:#4a2e10}
+.slip{position:relative;display:block;width:158px;padding:10px 12px 10px 46px;border:0;border-radius:2px;background:url(img/t-parchment.webp) center/260px,#ecdfc6;color:var(--pi);font-size:14px;line-height:1.25;text-align:left;box-shadow:0 6px 14px #000c;transform:rotate(-3deg)}
+.slip::before{content:"";position:absolute;left:8px;top:50%;width:30px;height:30px;margin-top:-15px;background:url(img/u-seal.webp) center/contain no-repeat}
+.slip b{display:block;font:700 14px Cinzel,Georgia,serif}
+.slip span{display:block}
+.slip.pk{margin:0;padding:10px 12px 10px 46px;border:0;border-radius:2px;background:url(img/t-parchment.webp) center/260px,#ecdfc6;color:var(--pi);font:14px/1.25 "Alegreya Sans",system-ui,sans-serif;outline:3px dashed var(--bad);outline-offset:3px;cursor:crosshair}
+.slip.pk:hover{background:url(img/t-parchment.webp) center/260px,#f6ead2;outline-style:solid}
+.slip.hit{outline:3px solid #3f8a4c;outline-offset:3px}
+.slip.miss{outline:3px solid #b1362a;outline-offset:3px}
+.lic-stage{position:absolute;right:max(10px,3cqw);bottom:10px}
+.lic-desk{display:none}
+@media(max-width:600px){.slip,.slip.pk{width:136px;padding:8px 10px 8px 40px;font-size:13px}.slip::before{left:6px;width:28px;height:28px;margin-top:-14px}.slip b{font-size:13px}.plate{padding:5px 12px 6px}.plate b{font-size:15px}.plate span{font-size:12px}}
+
+/* the desk */
+.desk{position:relative;z-index:5;overflow:auto;overscroll-behavior:contain;border-top:9px solid;border-image:linear-gradient(#b48d52,#6a4721 30%,#2e1c0d 70%,#0b0605) 1;background:radial-gradient(120% 90% at 50% 0%,#0000 35%,#000b),url(img/t-wood.webp) center top/520px,#2a1a12;box-shadow:inset 0 12px 16px -8px #000e;scrollbar-width:thin}
+.dk{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:100%;padding:24px 14px 0}
+.dk-l{display:none}
+.dk.nt{display:flex!important;flex-direction:column;align-items:center}
+.dk-c{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.dk-r{position:sticky;bottom:0;z-index:4;display:flex;flex-direction:column;gap:10px;width:calc(100% + 28px);margin:auto -14px 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#24170ff2,#120a07fa);box-shadow:0 -1px 0 #c9a45c4d,0 -14px 22px #000a}
+.dk.nt{padding:22px 14px 0}
+.rows{display:grid;gap:10px}
+@media(min-width:900px){.shelf{width:min(100%,920px)}.rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-aspect-ratio:1/1) and (min-width:760px){.dk.nt .dk-r{flex-direction:row;justify-content:center;align-items:stretch}.dk.nt .dk-r>*{flex:0 1 380px;margin:0}}
+
+@media(min-aspect-ratio:1/1) and (min-width:760px){
+ .dk{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,440px) minmax(150px,1fr);align-items:center;gap:26px;padding:16px max(20px,3vw) 12px}
+ .dk-l{display:flex;flex-direction:column;align-items:center;gap:18px}
+ .dk-c .note{display:none}
+ .dk:not(.nt) .dk-r{position:static;width:auto;margin:0;padding:0;background:none}
+  .lic-stage{display:none}
+ .lic-desk{display:block}}
+.tip{position:relative;width:min(calc(100% - 22px),430px);padding:4px 12px 4px;border:16px solid transparent;border-image:url(img/frame.webp) 100 / 44px / 17px stretch;background:radial-gradient(110% 80% at 50% 0%,#221d33,#100d16 62%,#09080c) border-box;box-shadow:0 18px 34px #000d;text-align:center}
+.tip.in{animation:tipin .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes tipin{from{opacity:0;transform:translateY(-26px) rotate(-2deg) scale(.96)}}
+.tip.picking{box-shadow:0 0 0 3px #ff8c7a99,0 0 30px #ff5a4466,0 18px 34px #000d}
+.ribbon{position:absolute;top:-30px;left:50%;z-index:2;padding:4px 16px;border-radius:4px;background:linear-gradient(#c04236,#7c241d);color:#fff0ea;font:700 14px/1.3 Cinzel,Georgia,serif;white-space:nowrap;transform:translateX(-50%);box-shadow:inset 0 1px 0 #ffffff33,0 4px 10px #000b}
+.thead{display:flex;align-items:center;gap:12px;text-align:left}
+.sock{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a3156,#0d0b14 72%);box-shadow:inset 0 0 0 1px #c9a45c88,inset 0 0 14px #000,0 0 0 3px #09080c,0 0 0 4px #c9a45c55}
+.sock img{max-width:52px;max-height:52px;filter:drop-shadow(0 3px 3px #000)}
+.nm{font:700 19px/1.45 Cinzel,Georgia,serif;color:var(--magic);text-shadow:0 0 14px #6f7dff66}
+.ty{color:var(--dim);font-size:14px}
+.div{position:relative;height:10px;margin:5px 0;background:linear-gradient(90deg,transparent,#c9a45c99 25%,#c9a45c99 75%,transparent) center/100% 1px no-repeat}
+.div::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;background:var(--brass);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 0 2px #09080c}
+.ln{margin:2px 0;color:#ebe6f8;font-size:17px}
+.wd{min-height:0;padding:3px 1px;border:0;border-bottom:1.5px dashed #a9b3ff77;border-radius:0;background:none;font:inherit;color:inherit}
+.wd:hover{border-bottom-style:solid}
+.pk{min-height:0;margin:2px 0;padding:2px 8px;border:2px dashed #ff8c7aaa;border-radius:6px;background:#ff8c7a1a;font:inherit;color:inherit;cursor:crosshair}
+.pk:hover{background:#ff8c7a40;border-style:solid}
+.hit{outline:2px solid var(--good);outline-offset:3px;border-radius:3px}
+.miss{outline:2px solid var(--bad);outline-offset:3px;border-radius:3px}
+.dur{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0;color:var(--dim);font-size:14px}
+.dbar{width:110px;height:7px;border-radius:4px;background:#2a2433;box-shadow:inset 0 1px 2px #000;overflow:hidden}
+.dbar i{display:block;height:100%;background:linear-gradient(#a8e4b1,#5fae6c)}
+.dbar i.mid{background:linear-gradient(#f3da8f,#c79b3c)}
+.dbar i.low{background:linear-gradient(#ffa08f,#c4473a)}
+.mk{display:inline-flex;align-items:center;gap:6px;padding:6px 2px;color:var(--dim);font:14px "Alegreya Sans",sans-serif;border-bottom-color:#c2b09288}
+.mk svg{width:15px;height:15px}
+.stamp{position:absolute;top:-24px;right:-12px;z-index:3;padding:4px 12px;border:3px solid currentColor;border-radius:8px;background:#0b0806cc;font:900 24px/1 Cinzel,Georgia,serif;opacity:.95;pointer-events:none;transform:rotate(12deg);text-shadow:0 0 10px #000;box-shadow:0 4px 12px #000a}
+.s-good{color:var(--good)}
+.s-bad{color:var(--bad)}
+.s-buy{color:#f0d08a}
+.s-meh{color:var(--dim)}
+.stamp.in{animation:stamp .28s cubic-bezier(.2,1.5,.4,1)}
+@keyframes stamp{from{opacity:0;transform:rotate(12deg) scale(2.4)}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{text-shadow:0 0 16px #a9b3ff;border-bottom-color:#a9b3ff}}
+.note{width:min(100%,430px);padding:8px 12px;border-radius:2px;background:url(img/t-parchment.webp) center/300px,#ecdfc6;color:var(--pi);font-size:15px;line-height:1.35;text-align:center;box-shadow:0 5px 12px #000b;transform:rotate(-.6deg)}
+.note .no{color:#a3271c;font-weight:700}
+.dk-l .note{width:min(100%,270px);transform:rotate(1.5deg)}
+.pin{width:min(100%,250px);padding:9px 12px 10px;border-radius:2px;background:url(img/t-parchment.webp) center/260px,#ecdfc6;color:var(--pi);font-size:14px;line-height:1.3;text-align:center;box-shadow:0 5px 12px #000b;transform:rotate(-2deg)}
+.pin b{display:block;font:700 15px Cinzel,Georgia,serif;color:#2c3796}
+.pin span{color:#6b4a2a;font-weight:700}
+.msg{width:min(100%,640px);margin:0 auto;padding:11px 14px;border-radius:10px;background:linear-gradient(#21160f,#120b08);box-shadow:inset 0 0 0 1px #c9a45c55,0 6px 14px #000b;line-height:1.35}
+.msg.good{box-shadow:inset 0 0 0 1px #93d69eaa,0 0 18px #93d69e22,0 6px 14px #000b}
+.msg.bad{box-shadow:inset 0 0 0 1px #ff8c7aaa,0 0 18px #ff8c7a22,0 6px 14px #000b}
+.banner{width:min(100%,640px);margin:0 auto;padding:10px 14px;border-radius:10px;background:#2a0d0aee;box-shadow:inset 0 0 0 1.5px #ff8c7a99;color:#ffe0d8;text-align:center}
+.err{color:var(--bad);font-weight:700;text-align:center;text-shadow:0 1px 2px #000}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,640px);margin:0 auto}
+.acts .btn{flex-direction:column;gap:3px;min-height:76px;padding:7px 4px;font-size:14px;text-align:center}
+.acts .btn img{width:38px;height:38px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,640px);margin:0 auto}
+.two .btn{min-height:56px}
+.haggle{display:flex;align-items:center;gap:12px;width:min(100%,640px);margin:0 auto;padding:10px 14px;border-radius:10px;background:#120b09ee;box-shadow:inset 0 0 0 1px #c9a45c55}
+.haggle label{font:700 15px Cinzel,Georgia,serif}
+.haggle input{flex:1 1 120px;height:44px;accent-color:#e3b85c}
+.haggle output{min-width:4.6em;font:700 17px Cinzel,Georgia,serif;color:#f7e0a6;text-align:right;white-space:nowrap}
+@media(min-aspect-ratio:1/1) and (min-width:760px){.acts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,380px)}.acts .btn{min-height:82px;font-size:15px}.acts .btn img{width:42px;height:42px}.two,.haggle,.msg,.banner,.wide{width:min(100%,380px)}.two{grid-template-columns:1fr}}
+.shelf{display:flex;flex-direction:column;gap:10px;width:min(100%,760px);margin:0 auto;padding-bottom:10px}
+.shelf h2{font:900 28px/1.1 Cinzel,Georgia,serif}
+.intro{font:italic 16px/1.45 "IM Fell English",Georgia,serif;color:#ead9c2;text-shadow:0 1px 2px #000}
+.irow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:10px 12px;border-radius:10px;background:linear-gradient(#1f1511f0,#110a08f0);box-shadow:inset 0 0 0 1px #c9a45c4d,0 6px 14px #0008}
+.irow .sock{width:52px;height:52px}
+.irow .sock img{max-width:40px;max-height:40px}
+.rowt{display:flex;flex:1 1 150px;flex-direction:column}
+.rowt b{font:700 15.5px Cinzel,Georgia,serif;color:var(--magic)}
+.rowt span{color:var(--dim);font-size:14px}
+.seg{display:flex;gap:6px}
+.seg .btn{min-height:44px;padding:6px 12px;font-size:14px}
+.seg [aria-pressed=true]{border-color:#3b2508;background:linear-gradient(#fbe6a6,#d6a74b 48%,#a2722a 52%,#c79a4a);color:#2a1606;text-shadow:none}
+.gauge{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:10px;background:#100a08ee;box-shadow:inset 0 0 0 1px #c9a45c4d}
+.gauge img{width:30px;height:30px}
+.gauge b{font:700 18px Cinzel,Georgia,serif}
+.meter{grid-column:1/-1;height:10px;border-radius:5px;background:#2b2017;box-shadow:inset 0 1px 3px #000;overflow:hidden}
+.meter i{display:block;height:100%}
+.meter .lo{background:linear-gradient(#a8e4b1,#5fae6c)}
+.meter .md{background:linear-gradient(#f3da8f,#c79b3c)}
+.meter .hi{background:linear-gradient(#ffa08f,#c4473a)}
+.idle{margin:auto;padding:20px;color:#dcc9a6b3;font:italic 17px "IM Fell English",Georgia,serif;text-align:center;text-shadow:0 1px 2px #000}
+
+/* overlays */
+#ov{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,#000a,#000e)}
+#ov:empty{display:none}
+#ov.anim{animation:ovin .35s ease-out}
+#ov.anim .panel{animation:panelin .5s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes ovin{from{opacity:0}}
+@keyframes panelin{from{opacity:0;transform:translateY(28px) scale(.97)}}
+.panel{position:relative;background-origin:border-box!important;width:min(100%,640px);max-height:100%;overflow:auto;padding:10px 16px 14px;border:18px solid transparent;border-image:url(img/frame.webp) 100 / 48px / 19px stretch;box-shadow:0 24px 54px #000e;scrollbar-width:thin;overscroll-behavior:contain}
+.paper{background:url(img/t-parchment.webp) center/420px,#ecdfc6;color:var(--pi)}
+.iron{background:radial-gradient(110% 80% at 50% 0%,#2e2019,#140d0a 70%);color:var(--ink)}
+.paper h2,.paper h3{color:#3a2112}
+.paper .tg{color:#2f6b3a}
+.paper .tb{color:#9c2a1f}
+.paper .btn:not(.gold){color:#f3e6cf}
+#ov.ov-title{padding:20px;background:radial-gradient(ellipse at 50% 42%,#0000 0%,#0008 55%,#000e 100%),linear-gradient(#0000 60%,#000c),url(img/shop.webp) center 35%/cover,#0a0706}
+.titlecard{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:18px;width:min(100%,780px);text-align:center}
+.biglogo{width:min(92vw,720px);height:auto;filter:drop-shadow(0 8px 14px #000) drop-shadow(0 0 40px #ffb44a40);animation:logoin 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes logoin{from{opacity:0;transform:scale(1.08);filter:blur(6px) drop-shadow(0 8px 14px #000)}}
+.tagline{max-width:30em;color:#f3e2c4;font:italic 19px/1.45 "IM Fell English",Georgia,serif;text-shadow:0 2px 6px #000,0 0 20px #000;animation:fadein 1s .5s backwards}
+.tbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;animation:fadein 1s .8s backwards}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}}
+.btn.big{min-height:62px;padding:10px 30px;font-size:19px}
+.btn.big img{width:38px;height:38px}
+.link{min-height:44px;padding:0 10px;border:0;background:none;color:#e7d6b6;text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 3px #000}
+.embers{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.embers i{position:absolute;bottom:-12px;width:4px;height:4px;border-radius:50%;background:#ffcf7a;box-shadow:0 0 8px 2px #ff9c3a99;opacity:0;animation:rise 9s linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}70%{opacity:.6}100%{transform:translate(60px,-105vh);opacity:0}}
+.notice h2{font:900 46px/1 Cinzel,Georgia,serif;color:#3a2112}
+.notice h3{margin:4px 76px 12px 0;color:#7c2a1c;font:700 22px/1.2 Cinzel,Georgia,serif}
+.wax{position:absolute;top:-2px;right:0;width:76px;height:auto;transform:rotate(12deg);filter:drop-shadow(0 4px 4px #0008)}
+.notice .rule{margin-bottom:8px;font-size:18px;font-weight:500}
+.notice .news{margin-bottom:10px;color:#4a3426;font:italic 17px/1.45 "IM Fell English",Georgia,serif}
+.order{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;padding:10px 14px;border-radius:6px;background:#3a211214;box-shadow:inset 0 0 0 1px #6b4a2a66;color:#3a2112}
+.order b{color:#2c3796}
+.how{margin:0 0 12px;padding-left:20px;color:#4a3426}
+.how li{margin-bottom:4px}
+.crier{width:min(100%,720px)}
+.mast{padding-bottom:6px;border-bottom:3px double #3a2112;font:400 36px/1.1 UnifrakturMaguntia,Georgia,serif;text-align:center}
+.hl{margin:12px 0 4px;font:900 27px/1.12 Cinzel,Georgia,serif;text-wrap:balance}
+.sub{margin-bottom:6px;color:#5a4230;font:italic 16px/1.4 "IM Fell English",Georgia,serif}
+.panel h3{margin:14px 0 6px;font:700 18px Cinzel,Georgia,serif}
+.rlist{margin:0 0 8px;padding:0;list-style:none}
+.rlist li{padding:6px 0;border-bottom:1px solid #6b4a2a33}
+.scroll{overflow-x:auto;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid #6b4a2a33;text-align:left;vertical-align:top}
+th{color:#6b4a2a;font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel .wide{margin-top:12px}
+.endcard h2{font:900 36px/1.1 Cinzel,Georgia,serif}
+.endcard>p{margin:6px 0 10px;color:var(--dim)}
+.rankbox{display:flex;align-items:center;gap:16px;margin:4px 0 12px}
+.medal{width:78px;height:78px;flex:none;filter:drop-shadow(0 4px 6px #000)}
+.rank{font:900 30px/1.1 Cinzel,Georgia,serif}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:12px 0}
+.figs div{padding:10px 12px;border-radius:10px;background:#0f0907;box-shadow:inset 0 0 0 1px #c9a45c44;color:var(--dim);font-size:14px}
+.figs b{display:block;color:var(--ink);font:700 24px/1.2 Cinzel,Georgia,serif}
+.book{width:min(100%,780px)}
+.bhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tabs{display:flex;flex:1;flex-wrap:wrap;gap:6px}
+.tabs button{min-height:44px;padding:6px 14px;border:0;border-radius:6px 6px 2px 2px;background:#6b4a2a26;color:#4a3426;font:700 15px Cinzel,Georgia,serif}
+.tabs [aria-selected=true]{background:linear-gradient(#a3382c,#7c241d);color:#fbe9da}
+.xbtn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#3a21121f;color:#3a2112}
+.rules{padding-left:22px}
+.rules li{margin-bottom:8px}
+.rules .new{color:#7c241d}
+.led{margin:0 0 12px;padding:0;list-style:none}
+.led li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #6b4a2a33}
+.led img{width:40px;height:40px;object-fit:contain;flex:none}
+.bfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bfoot .btn{min-height:44px;font-size:14px}
+
+/* effects layer */
+#fxl{position:absolute;inset:0;z-index:90;overflow:hidden;pointer-events:none}
+.coin{position:absolute;width:30px;height:30px;filter:drop-shadow(0 3px 3px #000a)}
+.cine{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 50%,#1a110b,#000 70%);animation:cine 1.9s ease forwards}
+.cine span{font:900 clamp(44px,10vw,96px)/1 Cinzel,Georgia,serif;letter-spacing:.04em;animation:cinet 1.9s ease forwards}
+@keyframes cine{0%,55%{opacity:1}100%{opacity:0}}
+@keyframes cinet{0%{opacity:0;transform:scale(.92);letter-spacing:.2em}30%,70%{opacity:1;letter-spacing:.04em}100%{opacity:0;transform:scale(1.04)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid #6b4a2a44}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:#6b4a2a;text-align:left}.notice h2{font-size:38px}.hl{font-size:23px}.mast{font-size:30px}#ov{padding-left:22px;padding-right:22px}.panel{padding:8px 10px 12px}.tagline{font-size:17px}}
+/* tutorial: Old Vell's coach panel and the spotlight */
+#spot{position:absolute;z-index:55;border-radius:12px;pointer-events:none;box-shadow:0 0 0 2px #f3d48c,0 0 24px 6px #f0c86a80,0 0 0 300vmax #060302a8;transition:left .3s ease,top .3s ease,width .3s ease,height .3s ease}
+#spot[hidden]{display:none}
+#spot::after{content:"";position:absolute;inset:-7px;border:2px solid #f3d48c;border-radius:16px;animation:ring 1.5s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.07)}}
+#coach{position:absolute;z-index:60;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"f h" "f t" "f x" "f o";column-gap:14px;row-gap:5px;align-items:start;width:min(calc(100% - 24px),600px);margin:0 auto;padding:6px 10px;border:16px solid transparent;border-image:url(img/frame.webp) 100 / 44px / 17px stretch;background:radial-gradient(120% 100% at 0% 0%,#34241a,#170f0b 70%) border-box;box-shadow:0 18px 44px #000e;color:var(--ink)}
+#coach[hidden]{display:none}
+#coach.top{bottom:auto;top:max(10px,env(safe-area-inset-top))}
+#coach.cin{animation:cin .35s ease-out}
+#coach.cshake{animation:cshake .42s}
+@keyframes cin{from{opacity:0;transform:translateY(10px)}}
+@keyframes cshake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.vface{grid-area:f;width:66px;height:66px;border-radius:50%;box-shadow:0 0 0 2px #c9a45c,0 0 0 4px #170f0b,0 0 0 5px #c9a45c66,0 6px 12px #000c}
+.chead{grid-area:h;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.chead b{font:700 15px Cinzel,Georgia,serif;color:#f0d08a}
+.cls{color:var(--dim);font-size:13px}
+.ctext{grid-area:t;font-size:16.5px;line-height:1.42}
+.ctext b{color:#f3d48c}
+.chint{grid-area:x;padding:6px 10px;border-radius:8px;background:#3a1410;box-shadow:inset 0 0 0 1px #ff8c7a66;color:#ffd9d0;font-size:15px}
+.cfoot{grid-area:o;display:flex;align-items:center;gap:10px}
+.cskip{min-height:40px;padding:0;font-size:14px;color:#bfae90}
+.cgo{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+.cgo .btn{min-height:44px;padding:6px 18px;font-size:15px}
+.cgo .btn img{width:26px;height:26px}
+.cdo{color:#f3d48c;font:700 14px Cinzel,Georgia,serif;animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.5}}
+.tnote{max-width:28em;color:#e9d8b8;font:italic 16px/1.4 "IM Fell English",Georgia,serif;text-shadow:0 1px 4px #000,0 0 14px #000;animation:fadein 1s 1s backwards}
+@media(min-aspect-ratio:1/1) and (min-width:760px){#coach.top{top:66px;right:18px;left:auto;margin:0;width:min(500px,40vw)}}
+@media(max-width:600px){#coach{grid-template-areas:"f h" "t t" "x x" "o o";column-gap:10px;row-gap:4px;width:calc(100% - 20px);padding:4px 6px}.vface{width:40px;height:40px;align-self:center}.ctext{font-size:15.5px;line-height:1.38}.chead b{font-size:14px}.cls{font-size:12.5px}}
+
+/* screen-shape overrides */
+@media(max-aspect-ratio:1/1) and (min-width:600px){.dk:not(.nt){justify-content:center}.dk:not(.nt) .dk-r{position:static;width:100%;margin:6px 0 0;padding:0;background:none;box-shadow:none}.tip{width:min(calc(100% - 22px),500px)}.nm{font-size:22px}.ln{font-size:18px}.note{width:min(100%,500px)}}
+@media(max-aspect-ratio:1/1) and (max-width:599px),(max-aspect-ratio:1/1) and (max-height:760px){.dk{gap:8px;padding:18px 10px 0}.dk-r{width:calc(100% + 20px);margin:auto -10px 0}.dk-c{gap:8px}.sock{width:52px;height:52px}.sock img{max-width:40px;max-height:40px}.thead{gap:10px}.nm{font-size:17.5px;line-height:1.35}.ty{font-size:13px}.tip{padding:2px 10px}.div{height:8px;margin:3px 0}.ln{margin:1px 0;font-size:16px}.dur{margin:1px 0}.mk{padding:4px 2px}.note{padding:6px 10px;font-size:14px}.acts .btn{min-height:64px;gap:2px}.acts .btn img{width:32px;height:32px}.msg{padding:9px 12px;font-size:15px}.wide{min-height:52px}.dk-r{padding-top:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="game" class="t">
+<header class="hud" id="hud"></header>
+<section class="stage" id="stage" aria-label="The shop"><img class="bg" src="img/shop.webp" alt=""><div id="spr"></div><div class="glow"></div><div class="dust" id="dust"></div><div id="sto"></div></section>
+<section class="desk" id="desk" aria-label="Your desk"></section>
+<div id="ov"></div>
+<div id="spot" hidden></div>
+<div id="coach" hidden role="region" aria-label="Old Vell's lesson"></div>
+<div id="fxl" aria-hidden="true"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/*ENGINE*/
+const RENT=3000,UPKEEP=100;
+const AR=["Helm","Body armor","Shield"],WP=["Weapon"],AJ=[...AR,"Jewelry"];
+const GEAR={Weapon:"weapons",Helm:"helms","Body armor":"body armor",Shield:"shields",Jewelry:"jewelry"};
+const B=[["Dagger","Weapon",1,16,60,"dagger"],["Short sword","Weapon",1,24,120,"shortsword"],["Leather cap","Helm",1,15,40,"cap"],["Hand axe","Weapon",2,28,150,"handaxe"],["Mace","Weapon",2,32,180,"mace"],["Hunting bow","Weapon",3,30,220,"bow"],["Falchion","Weapon",4,20,250,"falchion"],["Ring","Jewelry",5,0,100,"ring"],["Chain mail","Body armor",6,55,600,"chainmail"],["Kite shield","Shield",7,64,500,"kite"],["Broadsword","Weapon",8,50,750,"broadsword"]].map(([n,g,d,m,v,ic])=>({n,g,d,m,v,ic}));
+const W=[["Steady","hit",1,5,WP,1,50],["Keen","dmg",20,35,WP,2,150],["Riveted","arm",15,30,AR,2,120],["Ashen","fire",10,20,AJ,3,200],["Stormward","ltn",10,20,AJ,3,200],["Vicious","dmg",36,60,WP,6,400],["Bastioned","arm",31,60,AR,7,450],["of Sinew","str",1,5,0,1,80],["of Deftness","dex",1,5,0,1,80],["of Lore","mag",1,5,0,1,80],["of Lanterns","lgt",10,20,["Helm","Jewelry"],2,100],["of Blood","life",10,20,0,3,150],["of the Anvil","dur",20,30,[...WP,...AR],3,100],["of Thews","str",6,10,0,6,300],["of the Flicker","fast",0,0,WP,9,600],["of the Unbroken","ind",0,0,[...WP,...AR],12,800]].map(([n,s,lo,hi,a,d,v])=>({n,s,lo,hi,a,d,v,suf:n.startsWith("of ")}));
+const SN={hit:"To hit",dmg:"Damage",arm:"Armor",fire:"Fire resist",ltn:"Lightning resist",str:"Strength",dex:"Dexterity",mag:"Magic",lgt:"Light radius",life:"Life",dur:"Max durability",fast:"Faster attacks",ind:"Indestructible"};
+const PCT=["dmg","arm","fire","ltn","lgt"];
+const line=(s,v)=>s=="fast"||s=="ind"?SN[s]:s=="hit"?`+${v} to hit`:["str","dex","mag"].includes(s)?`+${v} ${SN[s]}`:`+${v}${PCT.includes(s)?"%":""} ${SN[s].toLowerCase()}`;
+const rt=w=>{const u=PCT.includes(w.s)?"%":"";return w.lo?`+${w.lo}${u} to +${w.hi}${u}`:"fixed"};
+const FW={pre:[["Gleaming","dmg"],["Hallowed","arm"],["Sundered","hit"]],suf:[["of Valor","str"],["of Embers","fire"],["of the Mire","life"]]};
+const FB={Weapon:["Great falchion","Bone wand","War scythe"],Helm:["Tower helm"],"Body armor":["Bone mail"],Shield:["Spiked targe"],Jewelry:["Torc"]};
+const base=n=>B.find(b=>b.n==n),word=n=>W.find(w=>w.n==n),isSuf=n=>n.startsWith("of ");
+const cap=s=>s.replace(/(^|\s)\w/g,c=>c.toUpperCase());
+const iname=it=>[...it.w.filter(n=>!isSuf(n)),cap(it.b),...it.w.filter(isSuf)].join(" ");
+const depth=it=>Math.max((base(it.b)||{d:0}).d,...it.w.map(n=>(word(n)||{d:0}).d));
+const value=it=>(base(it.b)||{v:0}).v+it.w.reduce((a,n)=>a+(word(n)||{v:0}).v,0);
+const expMax=it=>base(it.b).m+((it.l.find(l=>l[0]=="dur")||[0,0])[1]);
+const mk=k=>k.slice(0,4)+"·"+k.slice(4);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ri=(R,a,b)=>a+Math.floor(R()*(b-a+1)),pick=(R,a)=>a[Math.floor(R()*a.length)];
+const shuffle=(R,a)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hex=R=>Math.floor(R()*4294967296).toString(16).toUpperCase().padStart(8,"0");
+const r5=x=>x<100?Math.max(5,Math.round(x/5)*5):Math.round(x/10)*10;
+const gp=n=>n.toLocaleString("en-US")+"g";
+const dur=(it,R)=>{if(base(it.b).g=="Jewelry")return null;if(it.w.includes("of the Unbroken"))return"ind";const m=expMax(it);return[ri(R,Math.ceil(m*.35),m),m]};
+function genuine(R,maxD,minD=1){for(let t=0;t<300;t++){const b=pick(R,B.filter(b=>b.d<=maxD)),ok=w=>w.d<=maxD&&(!w.a||w.a.includes(b.g)),P=W.filter(w=>!w.suf&&ok(w)),Q=W.filter(w=>w.suf&&ok(w)),ws=[];if(P.length&&R()<.6)ws.push(pick(R,P));if(Q.length&&(R()<.7||!ws.length))ws.push(pick(R,Q));if(!ws.length)continue;const it={b:b.n,w:ws.map(w=>w.n),l:ws.map(w=>[w.s,w.lo?ri(R,w.lo,w.hi):0]),k:hex(R)};if(depth(it)<minD)continue;it.d=dur(it,R);return it}return null}
+function fault(it,r,R){const b=base(it.b),have=it.l.map(l=>l[0]);
+ if(r==1){if(R()<.3){it.o=it.b;it.b=pick(R,FB[b.g]);return}const i=ri(R,0,it.w.length-1),f=pick(R,FW[isSuf(it.w[i])?"suf":"pre"]);it.w[i]=f[0];it.l[i]=[f[1],ri(R,5,25)];it.d=dur(it,R);return}
+ if(r==2){const x=R(),s=pick(R,["str","dex","mag","life"].filter(s=>!have.includes(s))),v=s=="life"?ri(R,10,20):ri(R,1,5);
+  if(x<.35&&it.w.length==1&&!isSuf(it.w[0])){const P=W.filter(w=>!w.suf&&w.lo&&(!w.a||w.a.includes(b.g))&&w.d<=depth(it)&&!have.includes(w.s));if(P.length){const w=pick(R,P);it.w.push(w.n);it.l.push([w.s,ri(R,w.lo,w.hi)]);return}}
+  if(x<.7){it.l[ri(R,0,it.l.length-1)]=[s,v];it.d=dur(it,R)}else it.l.push([s,v]);return}
+ if(r==3){if(R()<.5){const i=ri(R,0,it.w.length-1),P=W.filter(w=>w.lo&&w.a&&!w.a.includes(b.g)&&w.suf==isSuf(it.w[i])&&w.d<=depth(it)&&!have.includes(w.s));if(P.length){const w=pick(R,P);it.w[i]=w.n;it.l[i]=[w.s,ri(R,w.lo,w.hi)];it.d=dur(it,R);return}}
+  const C=it.w.map((n,i)=>[word(n),i]).filter(([w])=>w.lo&&w.s!="dur");if(!C.length)return false;const[w,i]=pick(R,C);it.l[i]=[w.s,w.lo>2&&R()<.25?ri(R,1,w.lo-1):w.hi+ri(R,2,12)];return}
+ if(r==6){if(!Array.isArray(it.d))return false;if(R()<.6)it.d[0]=0;else it.d[0]=it.d[1]+ri(R,2,6)}}
+function scar(it,R){if(!Array.isArray(it.d))return false;const e=it.d[1],m=e-ri(R,Math.max(4,Math.round(e*.15)),Math.max(5,Math.round(e*.4)));it.d=[Math.max(1,Math.min(it.d[0],m)),m]}
+function check(it,li,day,led){const v=[],b=base(it.b),ws=it.w.map(word),add=(r,c,why,f,x)=>v.push({r,c,why,f,...x});
+ if(!b)add(1,1,`"${cap(it.b)}" isn't in the Codex`,["b"]);
+ it.w.forEach((n,i)=>{if(!ws[i])add(1,1,`"${n}" isn't in the Codex`,["w"+i,"l"+i])});
+ if(!v.length){const np=ws.filter(w=>!w.suf).length;
+  if(np>1||ws.length-np>1)add(2,1,"It has more than one prefix or suffix",ws.map((w,i)=>(np>1?!w.suf:w.suf)?"w"+i:0).filter(Boolean));
+  else{const need=ws.map(w=>w.s),f=[];it.l.forEach((l,i)=>{const j=need.indexOf(l[0]);if(j>=0)need[j]=null;else f.push("l"+i)});ws.forEach((w,i)=>{const j=need.indexOf(w.s);if(j>=0){need[j]=null;f.push("w"+i)}});if(f.length)add(2,1,"Its effect lines don't match the words in its name",f)}
+  ws.forEach((w,i)=>{if(w.a&&!w.a.includes(b.g))add(3,1,`${w.n} never appears on ${GEAR[b.g]}`,["w"+i,"b"]);const j=it.l.findIndex(l=>l[0]==w.s),l=it.l[j];if(l&&w.lo&&(l[1]<w.lo||l[1]>w.hi))add(3,1,`${w.n} rolls ${rt(w)}, not ${line(w.s,l[1])}`,["l"+j,"w"+i])})}
+ const e=led.find(e=>e.k==it.k);if(e)add(4,1,`Its mark is already in your Ledger (Day ${e.day}, from ${e.who})`,["k"]);
+ if(li){if(li.exp<day)add(5,0,`The license expired on Day ${li.exp}`,["lic"]);const dp=depth(it);if(dp>li.tier)add(5,1,`Depth ${dp} is deeper than tier ${li.tier}`,["lic",...(b&&b.d>li.tier?["b"]:[]),...it.w.map((n,i)=>(word(n)||{d:0}).d>li.tier?"w"+i:0).filter(Boolean)],{stolen:1})}
+ if(Array.isArray(it.d)){const[c,m]=it.d;if(c<=0)add(6,1,"0 durability: broken things crumble",["d"]);else if(c>m)add(6,1,`Durability ${c} is above its max of ${m}`,["d"]);if(b){const x=expMax(it);if(m>x)add(6,1,`Max durability ${m} is above the Codex's ${x}`,["d"]);else if(m<x)add(6,0,`Max durability ${m} is below ${x}: field-repaired, worth half`,["d"],{scar:1})}}
+ return v}
+const GEN={miner:["Gilda","Dessa","Maud","Edda"],mage:["Lio","Corwen","Quill"],soldier:["Aldo","Hob","Tobin","Vance"],merchant:["Perrin","Ned","Mott"],raven:["Isolt","Sabine","Yara"],priest:["Elric","Jory","Anselm"],ranger:["Rook","Bryn","Kestrel"],beak:["Wren","Ulla","Fenna","Orla"]};
+const SAY={honest:["Found it on floor {f}. {a} gold.","{a} and it's yours.","Fair price is {a}. It served me well."],desperate:["{a}? Please. I need bread money.","My partner didn't come back up. {a} is enough.","Anything helps. {a}?"],forger:["Barely used. {a}.","{a}, quick sale.","Found it on floor {f}. {a} gold.","{a} and it's yours."],duper:["Fresh off floor {f}. {a}.","Got a good one for you. {a}."],thief:["{a}, and you never saw me.","{a}. Don't ask where.","Found it on floor {f}. {a}."],lapsed:["{a}. My license? I'm renewing tomorrow.","{a}. Don't mind the date on it."],scarred:["Mint condition. {a}.","Hardly a scratch on it. {a}."]};
+const BAND={honest:[.6,.8],desperate:[.3,.5],forger:[.4,.6],duper:[.4,.6],thief:[.2,.3],lapsed:[.6,.8],scarred:[.6,.8]};
+const TAKE={honest:.85,lapsed:.85,scarred:.85,desperate:.7,forger:.5,duper:.5,thief:.5};
+const lic=(tier,exp)=>({tier,exp});
+function make(R,kind,day,used,led){const L5=day>=5;
+ for(let t=0;t<80;t++){let it,li=null,tier=8,r=0;
+  if(L5){tier=kind=="thief"?ri(R,2,6):ri(R,2,8);li=lic(tier,kind=="lapsed"?day-ri(R,1,3):day+ri(R,0,5))}
+  if(kind=="duper"){const p=led.filter(e=>!e.v.length&&depth(e.it)<=tier);if(!p.length){if(L5&&led.some(e=>!e.v.length))continue;return null}it=clone(pick(R,p).it)}
+  else it=kind=="thief"?genuine(R,Math.min(12,tier+3),tier+1):genuine(R,L5?tier:Math.min(6,day+2));
+  if(!it)continue;
+  const val=value(it),dp=depth(it);
+  if(kind=="forger"){const rs=[1,2,3,6].filter(x=>x<=day);r=R()<.45?rs[rs.length-1]:pick(R,rs);if(fault(it,r,R)===false)continue}
+  if(kind=="scarred"&&scar(it,R)===false)continue;
+  const v=check(it,li,day,led),o=v.length==1&&v[0];
+  if(!{honest:!v.length,desperate:!v.length,forger:o&&o.c&&o.r==r,duper:o&&o.r==4,thief:o&&o.stolen,lapsed:o&&o.r==5&&!o.c,scarred:o&&o.scar}[kind])continue;
+  const[lo,hi]=BAND[kind],a=r5(val*(lo+R()*(hi-lo))),p=pick(R,Object.keys(GEN).filter(k=>!used.has(k))),name=pick(R,GEN[p].filter(n=>!used.has(n)));used.add(p);used.add(name);
+  return{name,p,kind,ask:a,q:pick(R,SAY[kind]).replace("{a}",a).replace("{f}",kind=="thief"?ri(R,1,tier):L5?ri(R,dp,tier):dp),it,lic:li,val}}
+ return null}
+function dupeOf(led,name,p,say,exp,prefer){const pool=led.filter(e=>!e.v.length&&depth(e.it)<=8),e=(prefer&&pool.find(e=>e.k==prefer))||pool.sort((a,b)=>value(b.it)-value(a.it))[0];if(!e)return null;const it=clone(e.it),a=r5(value(it)*.53);return{name,p,kind:"duper",ask:a,q:`${say} ${a}.`,it,lic:lic(Math.min(8,Math.max(3,depth(it))),exp),val:value(it)}}
+function day6(led){return[
+ {name:"Old Wenn",p:"wenn",kind:"desperate",ask:40,q:"Forty? I need bread money.",it:{b:"Dagger",w:["Steady"],l:[["hit",3]],d:[9,16],k:"55B0E3D7"},lic:lic(2,9)},
+ dupeOf(led,"Brannoc","brannoc","Fresh off floor three.",8,"7C1E0B42"),
+ {name:"Cael",p:"cael",kind:"thief",ask:350,q:"Three-fifty, and you never saw me.",it:{b:"Broadsword",w:["Vicious","of Thews"],l:[["dmg",44],["str",8]],d:[38,50],k:"9A3F1C5E"},lic:lic(5,10)},
+ {name:"Ysolde",p:"ysolde",kind:"forger",ask:250,q:"Two-fifty. Barely used.",it:{b:"Falchion",w:["Keen","of Deftness"],l:[["dmg",31],["dex",5]],d:[0,20],k:"3E77D402"},lic:lic(4,7)},
+ {name:"Tamsin",p:"tamsin",kind:"honest",ask:600,q:"Six hundred.",it:{b:"Chain mail",w:["Riveted","of Blood"],l:[["arm",22],["life",14]],d:[41,55],k:"2D90A611"},lic:lic(6,12)},
+ {name:"Garrick",p:"garrick",kind:"scarred",ask:220,q:"Mint condition. Two-twenty.",it:{b:"Mace",w:["of the Anvil"],l:[["dur",25]],d:[40,44],k:"C40177AB"},lic:lic(3,9)},
+ {name:"Mira",p:"mira",kind:"lapsed",ask:240,q:"Two-forty. I'm renewing tomorrow.",it:{b:"Ring",w:["Ashen","of Lanterns"],l:[["fire",15],["lgt",12]],d:null,k:"6B12F0A9"},lic:lic(6,5)}
+].filter(Boolean).map(c=>({...c,val:c.val||value(c.it)}))}
+const DECK={1:["honest","honest","desperate","forger"],2:["honest","honest","desperate","forger","forger"],3:["honest","honest","desperate","forger","forger"],4:["honest","honest","desperate","forger","duper"],5:["honest","desperate","forger","thief","lapsed","duper"],7:["honest","desperate","forger","lapsed","scarred"]};
+function queue(day,seed,led){if(day==6)return day6(led);const R=rng(seed*977+day*7919),used=new Set(),q=shuffle(R,DECK[day]).map(k=>make(R,k,day,used,led)||make(R,"forger",day,used,led)).filter(Boolean);
+ if(day==4)q.splice(1,0,{name:"Brannoc",p:"brannoc",kind:"duper",ask:200,q:"Found it on floor two. Two hundred.",it:{b:"Hand axe",w:["Keen","of Sinew"],l:[["dmg",27],["str",4]],d:[22,28],k:"7C1E0B42"},lic:null,val:380});
+ if(day==7){const h=dupeOf(led,"Hesk","hesk","My cousin Brannoc says you pay well.",9);if(h)q.splice(2,0,h);q.splice(4,0,{name:"Pim",p:"pim",kind:"thief",ask:450,q:"My old master won't be needing it. Four-fifty.",it:{b:"Broadsword",w:["Steady","of the Unbroken"],l:[["hit",4],["ind",0]],d:"ind",k:"A7C3E11D"},lic:lic(4,9),val:1600})}
+ return q}
+const appr=c=>Math.round(c.val*(c.v&&c.v.some(x=>x.scar)?.5:1));
+function arrive(S){const c=S.q[S.qi];if(c&&!c.v)c.v=check(c.it,c.lic,S.day,S.ledger)}
+const SAYS={accept:{honest:["Done.","Fair enough. Deal.","Pleasure doing business."],desperate:["Bless you.","Thank you, truly.","That'll feed us for a week."],forger:["Done! Lovely doing business.","Sold! Quick, before I change my mind."],duper:["Done. Plenty more where that came from.","Sold!"],thief:["Done. We never met.","Fine. Coin, quick."],lapsed:["Deal. I'll renew tomorrow, honest."],scarred:["Done, done."]},counter:["Can't do {o}. {c}, final.","{o}? Meet me at {c}.","Make it {c} and it's yours."],walk:["Insulting.","I'll take it to the smith instead.","You'd rob a delver blind."],fold:["Bah. Not that low.","Forget it."],refuse:["Your loss.","Suit yourself.","Somebody else will buy it."],caught:["Unhand me!","It's a fair cop.","You can't prove... oh."],innocent:["How dare you!","I've done nothing wrong!","My mother will hear of this."]};
+const mult=n=>Math.min(3,1+(n-1)*.5);
+function act(S,a,x){const c=S.q[S.qi];S.err="";if(!c||c.done)return;const t=TAKE[c.kind],sy=k=>{const L=SAYS[k][c.kind]||SAYS[k];return L[(S.qi+S.day)%L.length]};
+ const buy=p=>{S.till-=p;S.fx.push(-p);S.ledger.push({k:c.it.k,day:S.day,who:c.name,it:clone(c.it),v:c.v});S.buys.push({ci:S.qi,paid:p,route:"caravan"});c.done={act:"bought",paid:p,say:sy("accept"),msg:`Bought for ${gp(p)}. It waits on the shelf until tonight.`,stamp:"Bought",tone:""}};
+ if(a=="buy"||a=="offer"||a=="deal"){const p=a=="buy"?c.ask:a=="deal"?c.co:x;
+  if(p>S.till){S.err=`The till only holds ${gp(S.till)}.`;return}
+  if(a!="offer"||(t==.5?p>t*c.ask:p>=t*c.ask))return buy(p);
+  if(t>.5&&!c.co&&p>=(t-.2)*c.ask){c.co=Math.max(r5((p+c.ask)/2),Math.ceil(t*c.ask/5)*5);c.cs=sy("counter").replace("{o}",p).replace("{c}",c.co);return}
+  c.done={act:"walked",say:sy(t>.5?"walk":"fold"),msg:`${c.name} takes the item and leaves.`,stamp:"Walked",tone:"bad"};return}
+ if(a=="nodeal"){c.done={act:"walked",say:sy("refuse"),msg:`No deal. ${c.name} leaves.`,stamp:"Walked",tone:""};return}
+ if(a=="refuse"){c.done={act:"refused",say:sy("refuse"),msg:`You slide it back across the counter. ${c.name} leaves.`,stamp:"Refused",tone:""};return}
+ if(a=="accuse"){const cr=c.v.find(y=>y.c);
+  if(cr){const hit=c.v.find(y=>y.c&&y.f.includes(x)),bb=cr.stolen?100:60;S.st.caught++;
+   if(hit){S.streak++;S.best=Math.max(S.best,S.streak);S.dn.nail++;const m=mult(S.streak),b=Math.round(bb*m);S.till+=b;S.fx.push(b);S.st.bounty+=b;c.done={act:"nailed",field:x,say:sy("caught"),msg:`Nailed it. ${hit.why} (rule ${hit.r}). Bounty: ${gp(b)}${m>1?`, with a ×${m} streak`:""}.`,stamp:"Nailed",tone:"good"}}
+   else{S.streak=0;S.dn.half++;const b=Math.round(bb/2);S.till+=b;S.fx.push(b);S.st.bounty+=b;c.done={act:"reported",field:x,say:sy("caught"),msg:`The Watch takes ${c.name}, but you pointed at the wrong thing. The tell: ${cr.why[0].toLowerCase()+cr.why.slice(1)}. Half bounty: ${gp(b)}.`,stamp:"Reported",tone:""}}}
+  else{S.streak=0;S.dn.wrong++;S.till-=100;S.fx.push(-100);S.st.wrong++;c.done={act:"fined",field:x,say:sy("innocent"),msg:`${c.v[0]?c.v[0].why+". That isn't a crime":"Nothing was wrong with it"}, so the Watch fines you 100g.`,stamp:"Fined",tone:"bad"}}}}
+const raidRisk=S=>{const n=S.buys.filter(b=>b.route=="back").length;return n?Math.min(.9,Math.max(0,(S.heat+2*n-2)*.12)):0};
+const ORD={1:["Buy 2 clean items",80,"cb",2],2:["Name 1 tell",80,"nail",1],3:["Make 250g of margin",100,"mg",250],4:["Name 2 tells",120,"nail",2],5:["Make no mistakes",150,"mist",0],6:["Name 3 tells",150,"nail",3],7:["Make 500g of margin",200,"mg",500]};
+function settle(S){const out=[],cars=S.buys.filter(b=>b.route!="back"),backs=S.buys.filter(b=>b.route=="back");let pay=0,n=0,cit=0,mg=0,mist=S.dn.wrong+S.dn.half,seized="",raid=false;
+ for(const b of cars){const c=S.q[b.ci],bad=c.v.find(x=>x.c||x.r==5);if(bad){cit++;mist++;S.st.seized++;S.streak=0;seized=seized||iname(c.it);out.push(["bad",`The Assessor seizes the ${iname(c.it)}. ${bad.why}. You lose the ${gp(b.paid)} you paid and take a citation.`])}else{const ap=appr(c);pay+=ap;n++;mg+=ap-b.paid;if(ap<b.paid)mist++}}
+ if(n){S.till+=pay;out.push(["good",`The caravan pays ${gp(pay)} for ${n} clean item${n>1?"s":""}.`])}
+ if(backs.length){const s=backs.length>1?"s":"",risk=raidRisk(S);S.heat+=2*backs.length;if(rng(S.seed*31+S.day*101)()<risk){raid=true;S.till-=200;cit++;S.heat=2;out.push(["bad",`The Watch raids the back room: ${backs.length} item${s} lost, a 200g fine and a citation.`])}else{const p=backs.reduce((a,b)=>a+Math.round(appr(S.q[b.ci])*.6),0);S.till+=p;S.st.back+=backs.length;out.push(["",`Nib pays ${gp(p)} for ${backs.length} item${s}. Heat rises to ${S.heat}.`])}}
+ const o=ORD[S.day],got={cb:n,nail:S.dn.nail,mg,mist}[o[2]],done=o[2]=="mist"?mist==0:got>=o[3];
+ if(done){S.till+=o[1];S.st.orders++;out.push(["good",`Guild order done: ${o[0].toLowerCase()}. +${gp(o[1])}.`])}else out.push(["",`Guild order missed: ${o[0].toLowerCase()}.`]);
+ S.till-=UPKEEP;out.push(["",`Upkeep: ${gp(UPKEEP)}.`]);
+ if(S.heat){S.heat--;out.push(["",`Heat cools to ${S.heat}.`])}
+ S.cit+=cit;
+ const nailed=S.q.filter(c=>c.done&&c.done.act=="nailed");
+ S.news=raid?"Watch raids fence's back room":seized?`Assessor seizes fake ${seized}`:S.dn.wrong?"Innocent delver accused at counter":nailed.length>=2?`Fence nails ${nailed.length} crooks in one day`:nailed.length?`${nailed[0].name} caught red-handed`:backs.length?"Whispers of stolen goods in Marrowgate":mg>=400?"Counter turns a tidy profit":"Quiet day at the counter";
+ if(S.cit>=3)S.end="suspended";
+ else if(S.day==7){if(S.till>=RENT){S.till-=RENT;S.end="paid";out.push(["good",`Rent paid: ${gp(RENT)}.`])}else{S.end="evicted";out.push(["bad",`Rent is ${gp(RENT)} and the till holds ${gp(S.till)}.`])}}
+ S.night=out;S.settled=true}
+function review(S){return S.q.map((c,i)=>{const d=c.done||{act:"refused"},v=c.v||[],cr=v.find(x=>x.c),lg=v.find(x=>!x.c),b=S.buys.find(b=>b.ci==i),dirty=cr||lg&&lg.r==5;let call="Passed",tone="";
+ if(d.act=="nailed")[call,tone]=["Nailed it","good"];
+ else if(d.act=="reported")call="Caught, wrong tell";
+ else if(d.act=="fined")[call,tone]=["Mistake","bad"];
+ else if(d.act=="bought"){if(b.route=="back")call="Fenced";else if(dirty)[call,tone]=["Mistake","bad"];else{const g=appr(c)-d.paid;[call,tone]=g>=0?[`Good buy, +${g}g`,"good"]:[`Overpaid by ${-g}g`,"bad"]}}
+ else if(dirty)[call,tone]=["Safe","good"];
+ else if(d.act=="walked")call="Walked away";
+ return{who:c.name,item:iname(c.it),act:{bought:`Bought, ${d.paid}g`,refused:"Refused",nailed:"Reported",reported:"Reported",fined:"Reported",walked:"Haggled"}[d.act],truth:cr?`${cr.stolen?"Stolen":cr.r==4?"Dupe":"Forged"}: ${cr.why}`:lg?lg.why:"Clean",call,tone}})}
+function morning(S){S.day++;S.ph="morning";S.q=queue(S.day,S.seed,S.ledger);S.qi=0;S.buys=[];S.night=null;S.news="";S.settled=false;S.look=null;S.acc=false;S.dn={nail:0,wrong:0,half:0}}
+/*END*/
+const RULES=[["Known goods","The base and every word on the item appear in the Codex."],["Name matches nature","Each word in the name gives exactly one effect line, and a magic item has at most one prefix and one suffix."],["Right range, right gear","Every value sits inside its word's range, and every word is allowed on that kind of gear."],["One mark, one item","The mark isn't already in your Ledger. If it is, the item in front of you is a copy."],["Licensed finders","The license is in date, and the item's depth (its deepest base or word) is no deeper than the license tier. Too deep means stolen. An expired license isn't a crime: refuse it."],["Wear tells the truth","Durability is above 0 and not above its max. The max matches the Codex, plus any durability word. A lower max means field repairs: legal, but worth half."]];
+const NEWS={1:`The Delvers' Guild has licensed your counter in Marrowgate. Tonight the caravan buys clean goods at full appraisal, and the Assessor seizes anything dirty. Upkeep is ${gp(UPKEEP)} a night, and rent of ${gp(RENT)} is due after Day 7.`,2:"Word is out that you pay fair. So do the forgers.",3:"A forger was dragged out of the square for selling blades with impossible numbers.",4:"Every item carries a mark, and your Ledger lists every mark you've bought. A red-bearded man has been asking about your prices.",5:"Sellers now show a delve license. Someone has been asking around about your back door.",6:"The Assessor audits in person tomorrow.",7:"The Assessor is in town, rent is due tonight, and the dupe ring is said to be making one last try."};
+const HOW=`<ul class="how"><li>Tap any word, the base or the mark on an item to check it against the Codex or your Ledger.</li><li>Buy clean items for less than they're worth, or haggle. Tonight the caravan pays full appraisal: the base's value plus each word's.</li><li>Spot a fake? Report it, then point at the tell for the full bounty. Refusing is always safe.</li></ul>`;
+const XI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+const SEALI=`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#9b2c24"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#5e1712" stroke-width="1.5"/></svg>`;
+const MEDAL=`<svg class="medal" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7de98"/><stop offset=".5" stop-color="#cf9f43"/><stop offset="1" stop-color="#93661f"/></linearGradient></defs><path d="M24 4h10l4 22H28zM38 4h10l-4 22H34z" fill="#8f2a22"/><circle cx="36" cy="44" r="22" fill="url(#mg)"/><circle cx="36" cy="44" r="16" fill="none" stroke="#5a3a10" stroke-width="2"/><path d="M36 33l3.5 7.5 8 .7-6 5.3 1.8 7.8-7.3-4.2-7.3 4.2 1.8-7.8-6-5.3 8-.7z" fill="#5a3a10"/></svg>`;
+const I=(k,c="")=>`<img${c?` class="${c}"`:""} src="img/u-${k}.webp" alt="">`;
+let S,AC=null,TITLE=true,lastOv="",shown=null,raf=0,KB=false,lastStep=-1,PT=0,PT2=0;
+const TKEY="fence-tut";
+/* ---------- tutorial: a scripted practice day with Old Vell ---------- */
+const LESSONS=["Reading an item","Haggling","Unknown words","Extra lines","Impossible numbers","Copies","Licenses","Wear and repairs","The night"];
+const TQ=()=>[
+ {name:"Hob",p:"soldier",kind:"honest",ask:240,q:"Found it on floor 2. 240 gold.",it:{b:"Short sword",w:["Keen","of Sinew"],l:[["dmg",28],["str",3]],d:[19,24],k:"51A7C3E9"},lic:null},
+ {name:"Fenna",p:"beak",kind:"desperate",ask:180,q:"My partner didn't come back up. 180 is enough.",it:{b:"Leather cap",w:["Riveted","of Lanterns"],l:[["arm",22],["lgt",14]],d:[11,15],k:"8E2D90F4"},lic:null},
+ {name:"Sabine",p:"raven",kind:"forger",ask:150,q:"Barely used. 150.",it:{b:"Mace",w:["Gleaming"],l:[["dmg",18]],d:[25,32],k:"C04F1A77"},lic:null},
+ {name:"Corwen",p:"mage",kind:"forger",ask:130,q:"130, quick sale.",it:{b:"Dagger",w:["of Blood"],l:[["life",15],["dex",3]],d:[12,16],k:"3B9E6D02"},lic:null},
+ {name:"Rook",p:"ranger",kind:"forger",ask:220,q:"Found it on floor 4. 220 gold.",it:{b:"Falchion",w:["Keen"],l:[["dmg",48]],d:[15,20],k:"E61C08B5"},lic:null},
+ {name:"Brannoc",p:"brannoc",kind:"duper",ask:190,q:"Fresh off floor two. 190.",it:{b:"Short sword",w:["Keen","of Sinew"],l:[["dmg",28],["str",3]],d:[19,24],k:"51A7C3E9"},lic:null},
+ {name:"Cael",p:"cael",kind:"thief",ask:150,q:"150, and you never saw me.",it:{b:"Mace",w:["Vicious"],l:[["dmg",44]],d:[26,32],k:"9A3F5C1E"},lic:lic(3,8)},
+ {name:"Mira",p:"mira",kind:"lapsed",ask:190,q:"190. I'm renewing tomorrow.",it:{b:"Hunting bow",w:["Steady"],l:[["hit",3]],d:[21,30],k:"4D2A9C61"},lic:lic(4,4)},
+ {name:"Ysolde",p:"ysolde",kind:"forger",ask:120,q:"120. Barely used.",it:{b:"Short sword",w:["of Deftness"],l:[["dex",4]],d:[30,24],k:"A0C47E19"},lic:lic(4,9)},
+ {name:"Garrick",p:"garrick",kind:"scarred",ask:180,q:"Hardly a scratch on it. 180.",it:{b:"Hand axe",w:["of Sinew"],l:[["str",4]],d:[16,20],k:"7F3B2E58"},lic:lic(3,9)}
+].map(c=>({...c,val:value(c.it)}));
+const RH={buy:"The Assessor seizes forgeries. Report it instead.",counter:"No price makes a fake safe. Report it.",refuse:"Refusing is safe, but reporting pays. Tap Report."},PH={unpick:"Point at the tell first."};
+const LK=(at,s,h)=>({at,w:{a:["look"],f:[at=="mark"?"k":at]},s,h});
+const RP=(s="<b>Report</b> it.")=>({at:"report",w:{a:["report"]},s,h:"Tap Report.",hx:RH});
+const PK=(at,f,s,h)=>({at,w:{a:["pick"],f},s,h,hx:PH});
+const TUT=[
+ {ls:-1,s:"So you're the one buying my counter. I ran it for forty winters. Before I hand over the keys, let me show you how it's done."},
+ {ls:-1,s:"Delvers haul loot up from the dungeon, and you buy it. Each night the Guild caravan pays the full <b>appraisal</b> for anything clean. Forgers, copiers and thieves will try to fool you.",bl:"Open the counter",go:()=>{S.ph="counter";S.qi=0;arrive(S);S.anim=true;snd("bell")}},
+ {ls:0,at:"name",s:"Every magic item's name is made of words: a <b>prefix</b> (Keen), the <b>base</b> item (Short Sword) and a <b>suffix</b> (of Sinew)."},
+ {ls:0,at:"lines",s:"Each word gives <b>exactly one effect line</b>. Keen gives the damage, and of Sinew gives the Strength."},
+ {ls:0,...LK("w0","Tap <b>Keen</b> to look it up in the <b>Codex</b>.","Tap the word Keen in the item's name.")},
+ {ls:0,at:"note",s:"The Codex gives each word's <b>range</b>, the gear it appears on, how <b>deep</b> it's found and what it's <b>worth</b>. +28% is inside Keen's range, on a weapon. Good."},
+ {ls:0,...LK("b","Now tap <b>Short Sword</b>, the base.","Tap Short Sword in the item's name.")},
+ {ls:0,at:"note",s:"The <b>appraisal</b> is the base's value plus each word's: 120 + 150 + 80 = <b>350g</b>. The caravan pays that tonight."},
+ {ls:0,at:"buy",w:{a:["buy"]},s:"Hob asks 240g, so you'd clear 110g. <b>Buy</b> it.",h:"Buy this one.",hx:{counter:"Buy it outright this time. Haggling comes next.",refuse:"This one's clean and cheap. Buy it.",report:"Hob's honest. Reporting him would cost you a 100g fine."}},
+ {ls:0,at:"mark",s:"Bought. Its <b>mark</b>, 51A7·C3E9, goes into your <b>Ledger</b>. Every real item has its own mark. Remember this one.",nx:1},
+ {ls:1,at:"buy",s:"Fenna wants 180g for a cap worth 260g (40 + 120 + 100). That's already a profit, but you can pay less."},
+ {ls:1,at:"counter",w:{a:["counter"]},s:"Tap <b>Haggle</b>.",h:"Tap Haggle."},
+ {ls:1,at:"haggle",w:{a:["offer"],ok:()=>{const c=S.q[S.qi];return!!(c.done||c.co)}},s:"Slide to set your offer, then make it. Desperate sellers take less, but go too low and anyone will walk.",h:"Make any offer. It's practice.",hx:{cancel:"Make any offer. It's practice."}},
+ {ls:1,at:"deal",w:{a:["deal","nodeal"]},if:()=>{const c=S.q[S.qi];return c.co&&!c.done},s:"Fenna counters. <b>Deal</b> pays her price, and <b>No deal</b> sends her away.",h:"Choose Deal or No deal."},
+ {ls:1,s:()=>{const d=S.q[S.qi].done||{};return d.act!="bought"?"She walked. Push too hard and you lose the sale. No harm done here.":d.paid<180?`Bought for ${gp(d.paid)}. That's <b>${gp(260-d.paid)}</b> of profit tonight, instead of 80g.`:"Bought at her price: 80g of profit tonight."},nx:1},
+ {ls:2,...LK("w0","Never trust a word you don't know. Tap <b>Gleaming</b>.","Tap Gleaming in the item's name.")},
+ {ls:2,at:"note",s:"<b>Rule 1, Known goods:</b> the base and every word must be in the Codex. Gleaming isn't, so this is a <b>forgery</b>."},
+ {ls:2,...RP("Don't just send a crook away. <b>Report</b> them for the bounty.")},
+ {ls:2,...PK("w0",["w0","l0"],"Now point at the <b>tell</b>: the part that breaks the rule.","Point at Gleaming, the word that isn't in the Codex.")},
+ {ls:2,at:"gold",s:"Nailed. The Watch pays a <b>60g bounty</b> when you name the tell. Point at the wrong part and you get half. Report an honest seller and they fine you 100g.",nx:1},
+ {ls:3,at:"tip",s:"Count the words, then the lines. There's one word, <b>of Blood</b>, but <b>two</b> effect lines."},
+ {ls:3,...RP("<b>Rule 2, Name matches nature:</b> each word gives one line, no more. Someone padded this one. <b>Report</b> it.")},
+ {ls:3,...PK("l1",["l1"],"Point at the line no word explains.","Of Blood gives Life. Point at the other line.")},
+ {ls:3,at:"streak",s:"Two in a row. Your <b>streak</b> raises the bounty: ×1.5, then ×2, up to ×3. One mistake resets it.",nx:1},
+ {ls:4,...LK("w0","Check the numbers too. Tap <b>Keen</b>.","Tap Keen in the item's name.")},
+ {ls:4,at:"l0",s:"<b>Rule 3, Right range, right gear:</b> Keen rolls +20% to +35%, so <b>+48%</b> is impossible. A word on the wrong gear breaks this rule too, like Riveted on a sword."},
+ {ls:4,...RP()},
+ {ls:4,...PK("l0",["l0","w0"],"Point at the impossible number.","Point at the +48% damage line.")},
+ {ls:4,at:"gold",s:"Three in a row, so that bounty paid double.",nx:1},
+ {ls:5,...LK("mark","Look familiar? Tap the <b>mark</b>.","Tap the mark under the item.")},
+ {ls:5,at:"note",s:"<b>Rule 4, One mark, one item:</b> you bought this mark from Hob. No two items share a mark, so this one's a <b>copy</b>."},
+ {ls:5,...RP()},
+ {ls:5,...PK("mark",["k"],"Point at the mark.","The mark is the tell here.")},
+ {ls:5,at:"book",s:"Your <b>Ledger</b> is in this book, with the Codex and the rules. Open it whenever you need to check something.",nx:1},
+ {ls:6,at:"slip",s:"From Day 5, delvers show a <b>license</b>. Its <b>tier</b> is how deep they're allowed to dig."},
+ {ls:6,...LK("w0","An item is as deep as its deepest word or base. Tap <b>Vicious</b>.","Tap Vicious in the item's name.")},
+ {ls:6,at:"note",s:"Depth 6, on a tier 3 license. Cael couldn't have found it legally, so it's <b>stolen</b>. That's <b>Rule 5, Licensed finders</b>."},
+ {ls:6,...RP()},
+ {ls:6,...PK("slip",["lic","w0"],"Point at the license, or at Vicious.","The license tier is too low for this item's depth.")},
+ {ls:6,at:"gold",s:"Stolen goods pay a <b>100g</b> bounty, and your streak multiplies it.",nx:1},
+ {ls:6,at:"slip",s:"Check the date too. Mira's license <b>ran out on Day 4</b>."},
+ {ls:6,at:"refuse",w:{a:["refuse"]},s:"An expired license isn't a crime, so reporting her gets you fined. But the Assessor seizes anything bought on one. <b>Refuse</b> it.",h:"Refuse this one.",hx:{buy:"The Assessor seizes anything bought on an expired license. Refuse.",counter:"Same at any price: the Assessor would seize it. Refuse.",report:"An expired license isn't a crime, so the Watch would fine you. Refuse."}},
+ {ls:6,s:"Refusing is always safe. When in doubt, slide it back.",nx:1},
+ {ls:7,...LK("b","Last rule: wear. Tap <b>Short Sword</b>.","Tap Short Sword in the item's name.")},
+ {ls:7,at:"dur",s:"<b>Rule 6, Wear tells the truth:</b> a short sword's max durability is 24, so <b>30/24</b> is impossible. So is 0: broken things crumble."},
+ {ls:7,...RP()},
+ {ls:7,...PK("d",["d"],"Point at the durability.","Point at Durability 30/24.")},
+ {ls:7,s:"Nailed. One more seller.",nx:1},
+ {ls:7,...LK("b","Tap <b>Hand Axe</b>.","Tap Hand Axe in the item's name.")},
+ {ls:7,at:"dur",s:"Max <b>20</b>, but the Codex says 28. That's a <b>field repair</b>: smiths can't restore the max. It's legal, but the caravan pays only half the appraisal, <b>115g</b>."},
+ {ls:7,at:"refuse",w:{a:["refuse"]},s:"At 180g you'd lose 65g. <b>Refuse</b> it.",h:"Refuse this one.",hx:{buy:"You'd get 115g tonight for 180g. Refuse.",counter:"He won't come down far enough to make it pay. Refuse.",report:"Field repairs aren't a crime. Refuse."}},
+ {ls:7,s:"That was the last seller. Time to close the shop.",nx:1},
+ {ls:8,at:"rows",s:"Night. What you bought sits on the shelf. The caravan pays full appraisal for clean goods, and the <b>Assessor</b> checks everything it carries."},
+ {ls:8,at:"seals",s:"Buy something dirty and the Assessor seizes it: you lose what you paid and take a <b>citation</b>. Three citations in a week and the Guild shuts your counter."},
+ {ls:8,at:"seg",free:["route"],s:"From Day 5, Nib buys out the back for <b>60%</b> of the appraisal, with no audit. Each item adds 2 <b>heat</b>, and heat makes a raid likelier. Route one if you like."},
+ {ls:8,at:"settle",free:["route"],w:{a:["settle"]},s:"<b>Settle the night</b>.",h:"Tap Settle the night."},
+ {ls:8,at:"rlist",s:"Each night costs <b>100g upkeep</b>, and meeting the day's <b>Guild order</b> pays a bonus. After Day 7, <b>3,000g rent</b> is due.",go:()=>{S.ph="toutro";S.anim=true}},
+ {ls:-1,s:"That's the trade. Each morning brings one new rule, in the order you've just learned. Make the rent, and the counter's yours.",end:1}
+];
+const TT={name:".tip .nm",lines:".tip .ln",tip:".tip",note:".note",mark:'.tip [data-f="k"]',dur:".tip .dur",slip:".slip",book:".bookb",gold:".gold-res",seals:".seals",streak:".res.hot",rows:".shelf .rows",seg:".rows .irow:first-child .seg",settle:'[data-a="settle"]',rlist:".crier .rlist",haggle:".haggle,[data-a=offer]",deal:".two",buy:'[data-a="buy"]',counter:'[data-a="counter"]',report:'[data-a="report"]',refuse:'[data-a="refuse"]'};
+const tgt=k=>k?[...document.querySelectorAll(TT[k]||`.tip [data-f="${k}"]`)].filter(e=>e.getClientRects().length):[];
+const TS=()=>S&&S.tut?TUT[S.tstep]:null;
+const tutDone=()=>{try{return localStorage.getItem(TKEY)=="1"}catch(e){return false}};
+const realSave=()=>{try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v==2&&!j.tut)return j}catch(e){}return null};
+const realLabel=()=>{const s=realSave();return s&&(s.day>1||s.ph!="morning")?`Continue Day ${s.day}`:"Begin the week"};
+function doNext(){S.qi++;S.look=null;S.anim=true;if(S.qi<S.q.length){arrive(S);snd("bell")}else{S.ph="night";S.cine="Night falls";if(S.day==5)S.nib=true}}
+function startTut(){if(!S.tut)save();const mute=S.ui&&S.ui.mute;S=Object.assign(fresh(),{tut:1,tstep:0,day:5,till:500,ph:"tintro",q:TQ(),qi:0,cine:"Practice day"});S.ui={mute,looked:true};TITLE=false;shown=S.till;lastStep=-1;snd("bell")}
+function endTut(begin){try{localStorage.setItem(TKEY,"1")}catch(e){}const mute=S.ui.mute;S=realSave()||fresh();S.ui=Object.assign(S.ui||{},{mute,book:false});S.anim=true;shown=S.till;TITLE=!begin;if(begin){if(S.ph=="morning")S.cine=`Day ${S.day}`;snd("bell")}}
+const TFREE=["look","book","tab","sound","tnext","tskip","tend","tbegin"];
+function tutGate(a,b){const st=TS();S.thint="";if(!st||TFREE.includes(a)||(st.free||[]).includes(a)||(st.nx&&a=="next"))return true;
+ if(st.w&&st.w.a.includes(a)){if(a!="pick"||!st.w.f||st.w.f.includes(b.dataset.f))return true;S.thint=st.h;S.tshake=1;return false}
+ S.thint=st.w?((st.hx&&st.hx[a])||st.h):st.nx?"Tap Next seller when you're ready.":"Read Old Vell's note, then tap Next.";S.tshake=1;return false}
+function tutStep(a,b){const st=TS();if(!st)return;let ok=false;
+ if(a=="tnext"&&!st.w){if(st.nx)doNext();if(st.go)st.go();ok=true}
+ else if(a=="next"&&st.nx)ok=true;
+ else if(st.w&&st.w.a.includes(a)&&(!st.w.f||st.w.f.includes(b.dataset.f))&&(!st.w.ok||st.w.ok()))ok=true;
+ if(!ok)return;S.tstep++;S.thint="";while(TS()&&TS().if&&!TS().if())S.tstep++;snd("tick")}
+function coach(){const C=$("#coach"),P=$("#spot"),st=!TITLE&&S.tut&&!S.ui.book?TS():null;C.hidden=!st;if(!st){P.hidden=true;return}
+ const txt=typeof st.s=="function"?st.s():st.s,ls=st.ls,last=S.qi+1>=S.q.length,isNew=S.tstep!==lastStep;
+ const go=st.end?`<button class="btn gold" data-a="tbegin">${I("door")}${realLabel()}</button><button class="btn" data-a="tend">Back to the title</button>`:st.w?`<span class="cdo">Your move</span>`:`<button class="btn gold" data-a="tnext">${st.nx?(last?"Close the shop":"Next seller"):st.bl||"Next"}</button>`;
+ C.innerHTML=`<img class="vface" src="img/v-face.webp" alt=""><p class="chead"><b>Old Vell</b>${ls>=0?`<span class="cls">Lesson ${ls+1} of ${LESSONS.length}: ${LESSONS[ls]}</span>`:""}</p><p class="ctext" aria-live="polite">${txt}</p>${S.thint?`<p class="chint" role="alert">${esc(S.thint)}</p>`:""}<div class="cfoot">${st.end?"":`<button class="link cskip" data-a="tskip">Skip tutorial</button>`}<span class="cgo">${go}</span></div>`;
+ C.dataset.step=S.tstep;C.dataset.at=st.at||"";C.dataset.wait=st.end?"end":st.w?st.w.a.join(","):"tnext";
+ if(isNew){C.classList.remove("cin");void C.offsetWidth;C.classList.add("cin");lastStep=S.tstep}
+ if(S.tshake){C.classList.remove("cshake");void C.offsetWidth;C.classList.add("cshake");S.tshake=0}
+ place(isNew);clearTimeout(PT);clearTimeout(PT2);PT=setTimeout(place,480);PT2=setTimeout(place,1100);
+ if(isNew&&KB){const f=C.querySelector("[data-a=tnext],[data-a=tbegin]")||tgt(st.at).find(e=>e.matches("button"));if(f)f.focus({preventScroll:true})}}
+function place(scroll){const C=$("#coach"),P=$("#spot");if(C.hidden)return;const st=TS(),els=tgt(st&&st.at),g=$("#game").getBoundingClientRect();
+ if(!els.length){P.hidden=true;C.classList.remove("top");return}
+ if(scroll===true)els[0].scrollIntoView({block:"nearest"});
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const e of els){const r=e.getBoundingClientRect();x0=Math.min(x0,r.left);y0=Math.min(y0,r.top);x1=Math.max(x1,r.right);y1=Math.max(y1,r.bottom)}
+ const p=6;P.hidden=false;Object.assign(P.style,{left:x0-g.left-p+"px",top:y0-g.top-p+"px",width:x1-x0+2*p+"px",height:y1-y0+2*p+"px"});
+ C.classList.toggle("top",(y0+y1)/2-g.top>g.height*.46)}
+const fkey=el=>el&&el.dataset&&el.dataset.a?["a","f","t","n","k","i","r"].map(k=>el.dataset[k]||"").join("|"):"";
+const KEY="fence-demo-2";
+const fresh=()=>{const s={v:2,seed:Math.floor(Math.random()*1e9),day:1,ph:"morning",till:300,cit:0,heat:0,nib:false,ledger:[],q:[],qi:0,buys:[],night:null,news:"",settled:false,st:{bounty:0,caught:0,seized:0,wrong:0,back:0,orders:0},streak:0,best:0,dn:{nail:0,wrong:0,half:0},fx:[],ui:{},look:null,ctr:null,acc:false,err:"",end:"",anim:true,sure:false,copied:false};s.q=queue(1,s.seed,[]);return s};
+const save=()=>{if(S.tut)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function snd(k){if(S.ui.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,tone=(f,st,du,ty="triangle",v=.16)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(0,t+st);g.gain.linearRampToValueAtTime(v,t+st+.01);g.gain.exponentialRampToValueAtTime(.001,t+st+du);o.connect(g).connect(AC.destination);o.start(t+st);o.stop(t+st+du+.05)};
+ if(k=="coin"){tone(1318,.05,.12);tone(1760,.12,.22)}
+ else if(k=="bell"){tone(1046,0,.8,"sine",.1);tone(1568,0,.55,"sine",.05)}
+ else if(k=="stamp"){tone(85,0,.2,"sine",.45);const b=AC.createBuffer(1,Math.floor(AC.sampleRate*.08),AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.22;s.buffer=b;s.connect(g).connect(AC.destination);s.start(t)}
+ else if(k=="good")[523,659,784].forEach((f,i)=>tone(f,.1+i*.09,.3));
+ else if(k=="bad"){tone(196,.05,.25,"square",.06);tone(147,.17,.35,"square",.06)}
+ else if(k=="boom"){tone(70,0,.6,"sine",.5);tone(55,.05,.7,"sine",.3)}
+ else if(k=="tick")tone(1320,0,.07,"sine",.05)}catch(e){}}
+const fxSound=c=>{const d=c&&c.done;if(!d)return;snd("stamp");if(d.act=="nailed"){snd("good");snd("coin")}else if(d.act=="bought"||d.act=="reported")snd("coin");else if(d.act=="fined"||d.tone=="bad")snd("bad")};
+const hl=(c,f)=>{const d=c.done;if(!d||!["nailed","reported","fined"].includes(d.act))return"";return c.v.some(x=>x.c&&x.f.includes(f))?" hit":d.field==f?" miss":""};
+const icon=it=>(base(it.b)||base(it.o)||{}).ic;
+const gearType=it=>{const b=base(it.b)||base(it.o);return b?"Magic "+{Weapon:"weapon",Helm:"helm","Body armor":"armor",Shield:"shield",Jewelry:"jewelry"}[b.g]:"Magic item"};
+function hud(){if(TITLE)return"";const tv=shown==null?S.till:shown;
+ return `<img class="logo" src="img/logo.webp" alt="The Fence"><div class="rrow"><span class="res">${I("candle")}${S.tut?"<span>Practice</span>":`<span><span class="lg">Day </span>${S.day}<small>/7</small></span><span class="sr"> of 7 days</span>`}</span><span class="res gold-res">${I("coins2")}<span class="tv">${gp(tv)}</span><span class="sr"> in the till</span></span><span class="res seals" title="Citations">${[0,1,2].map(i=>`<img class="${i<S.cit?"":"off"}" src="img/u-seal.webp" alt="">`).join("")}<span class="sr">Citations: ${S.cit} of 3</span></span>${S.nib?`<span class="res" title="Heat">${I("ember")}<span>${S.heat}<small>/8</small></span><span class="sr"> heat</span></span>`:""}${S.streak?`<span class="res hot" title="Streak">${I("blueflame")}<span>${S.streak}</span><span class="sr"> streak</span></span>`:""}<button class="res bookb" data-a="book" aria-label="Open the book: rules, Codex and Ledger">${I("tome")}</button></div>`}
+const slip=(c,pk,cl)=>{const t=`<b>Delve license</b><span>Tier ${c.lic.tier}</span><span>Valid to Day ${c.lic.exp}</span>`;return pk?`<button class="slip ${cl} pk" data-a="pick" data-f="lic">${t}</button>`:`<div class="slip ${cl}${hl(c,"lic")}">${t}</div>`};
+function stageParts(){let main=null,cls="",side="",sideCls="",over="",night=false;
+ if(TITLE)return{spr:"",over:"",night:false};
+ if(S.ph=="tintro"||S.ph=="toutro"){main={p:"vell",name:"Old Vell"};cls=S.anim?"in":""}
+ else if(S.ph=="morning"){const a=S.day==7;main=a?{p:"assessor",name:"The Assessor"}:S.q[0];cls=S.anim?"in":"";if(a)over=`<p class="bubble">Don't mind me. I'll be watching the books tonight.</p>`}
+ else if(S.ph=="counter"){const c=S.q[S.qi],d=c.done,nw=d&&!d.shown,taken=d&&["nailed","reported"].includes(d.act),left=d&&["refused","walked"].includes(d.act),pk=S.acc&&!d;
+  main=c;cls=!d?(S.anim?"in":""):taken?(nw?"taken":"out"):left?(nw?"gone":"out"):"";if(taken){side="sergeant";sideCls=nw?"in":""}
+  over=`<p class="bubble${taken?" rt":""}${S.anim||nw||S.bub?" in":""}">${esc(d?d.say:c.co?c.cs:c.q)}</p><p class="plate"><b>${esc(c.name)}</b><span>Seller ${S.qi+1} of ${S.q.length}</span></p>${c.lic?slip(c,pk,"lic-stage"):""}`}
+ else if(S.ph=="night"){night=true;const back=S.buys.some(b=>b.route=="back"),intro=S.day==5&&!S.settled;if(intro||back){main={p:"nib",name:"Nib"};cls=S.anim?"in":"";over=`<p class="bubble${S.anim?" in":""}">${intro?"Anything the Guild wouldn't like? Sixty in the hundred, no questions.":"Pleasure, as always."}</p>`}}
+ else if(S.ph=="end"){main={p:{paid:"nib",evicted:"sergeant",suspended:"assessor"}[S.end],name:""};cls=S.anim?"in":"";night=S.end!="paid"}
+ return{spr:`${main?`<img class="spr ${cls}" src="img/p-${main.p}.webp" alt="${esc(main.name||"")}">`:""}${side?`<img class="spr side ${sideCls}" src="img/p-${side}.webp" alt="The Watch sergeant">`:""}`,over,night}}
+function tip(c,pk){const it=c.it,d=c.done,ic=icon(it),ws=it.w.map((n,i)=>[n,i]),dd=Array.isArray(it.d)?it.d:null,pct=dd?Math.max(0,Math.min(100,Math.round(100*dd[0]/dd[1]))):0,
+ fb=(f,lab,t,n,x="")=>pk?`<button class="pk${x}" data-a="pick" data-f="${f}">${lab}</button>`:t?`<button class="wd${x}${hl(c,f)}" data-a="look" data-f="${f}" data-t="${t}" data-n="${esc(n)}">${lab}</button>`:`<span class="${hl(c,f).trim()}" data-f="${f}">${lab}</span>`,
+ wb=([n,i])=>fb("w"+i,esc(n),"w",n,S.day==1&&S.qi==0&&!S.ui.looked&&i==0?" pulse":"");
+ return `<div class="tip${S.anim?" in":""}${pk?" picking":""}">${pk?`<p class="ribbon">Point at the tell</p>`:""}<div class="thead">${ic?`<div class="sock"><img src="img/i-${ic}.webp" alt=""></div>`:""}<div><p class="nm">${[...ws.filter(([n])=>!isSuf(n)).map(wb),fb("b",esc(cap(it.b)),"b",it.b),...ws.filter(([n])=>isSuf(n)).map(wb)].join(" ")}</p><p class="ty">${gearType(it)}</p></div></div><div class="div"></div>${it.l.map(([s,v],i)=>`<p class="ln">${fb("l"+i,line(s,v))}</p>`).join("")}<div class="div"></div>${dd?`<div class="dur">${fb("d",`Durability ${dd[0]}/${dd[1]}`)}<span class="dbar" aria-hidden="true"><i class="${pct<34?"low":pct<67?"mid":""}" style="width:${pct}%"></i></span></div>`:""}<p>${fb("k",`${SEALI}Mark ${mk(it.k)}`,"m",it.k," mk")}</p>${d&&d.stamp?`<span class="stamp ${d.tone=="good"?"s-good":d.tone=="bad"?"s-bad":d.act=="bought"?"s-buy":"s-meh"}${d.shown?"":" in"}" aria-hidden="true">${d.stamp}</span>`:""}</div>`}
+function note(){const L=S.look;let h;if(!L)return `<p class="note">Tap a word, the base or the mark to check it.</p>`;
+ if(L.t=="b"){const b=base(L.n);h=b?`<b>${cap(b.n)}</b>: ${b.g.toLowerCase()}, depth ${b.d}, max durability ${b.m||"none"}, ${b.v}g`:`<b>${esc(cap(L.n))}</b>: <span class="no">not in the Codex</span>`}
+ else if(L.t=="w"){const w=word(L.n);h=w?`<b>${w.n}</b>: ${w.suf?"suffix":"prefix"}, ${SN[w.s].toLowerCase()} ${rt(w)}, on ${w.a?w.a.map(g=>GEAR[g]).join(", "):"any gear"}, depth ${w.d}, ${w.v}g`:`<b>${esc(L.n)}</b>: <span class="no">not in the Codex</span>`}
+ else{const e=S.ledger.filter(e=>e.k==L.n);h=`<b>Mark ${mk(L.n)}</b>: ${e.length?e.map(e=>`bought ${S.tut?"today":"on Day "+e.day} from ${esc(e.who)}`).join("; "):"not in your Ledger"}`}
+ return `<p class="note" role="status">${h}</p>`}
+function actions(c,pk){const d=c.done,err=S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:"";
+ if(d)return `<div class="msg ${d.tone||""}" role="status">${esc(d.msg)}</div><button class="btn gold wide" data-a="next">${I("door")}${S.qi+1<S.q.length?"Next seller":"Close the shop"}</button>`;
+ if(pk)return `<p class="banner" role="status">Tap the word, line, durability, mark or license that breaks a rule.</p><button class="btn wide" data-a="unpick">${XI}Cancel</button>`;
+ if(c.co)return `${err}<div class="two"><button class="btn gold" data-a="deal">${I("purse")}Deal at ${gp(c.co)}</button><button class="btn" data-a="nodeal">${I("glove")}No deal</button></div>`;
+ if(S.ctr!=null)return `${err}<div class="haggle"><label for="off">Your offer</label><input id="off" type="range" min="0" max="${c.ask}" step="5" value="${S.ctr}"><output id="offv" for="off">${gp(S.ctr)}</output></div><div class="two"><button class="btn gold" data-a="offer">${I("scales")}Make the offer</button><button class="btn" data-a="cancel">${XI}Cancel</button></div>`;
+ return `${err}<div class="acts"><button class="btn gold" data-a="buy">${I("purse")}<span>Buy ${gp(c.ask)}</span></button><button class="btn" data-a="counter">${I("scales")}<span>Haggle</span></button><button class="btn" data-a="refuse">${I("glove")}<span>Refuse</span></button><button class="btn blood" data-a="report">${I("magnifier")}<span>Report</span></button></div>`}
+function shelf(){const back=S.buys.some(b=>b.route=="back"),rk=Math.round(raidRisk(S)*100),n=S.buys.length;
+ const rows=S.buys.map((b,i)=>{const c=S.q[b.ci],ic=icon(c.it);return `<div class="irow">${ic?`<div class="sock"><img src="img/i-${ic}.webp" alt=""></div>`:""}<div class="rowt"><b>${esc(iname(c.it))}</b><span>from ${esc(c.name)} for ${gp(b.paid)}</span></div>${S.nib?`<div class="seg" role="group" aria-label="Where it goes"><button class="btn" data-a="route" data-i="${i}" data-r="caravan" aria-pressed="${b.route!="back"}">Caravan</button><button class="btn" data-a="route" data-i="${i}" data-r="back" aria-pressed="${b.route=="back"}">Back room</button></div>`:""}</div>`}).join("")||`<p class="idle">You bought nothing today.</p>`;
+ return `<div class="dk nt"><div class="shelf"><h2 class="metal">${S.tut?"Night falls":`Night of Day ${S.day}`}</h2>${S.day==5?`<p class="intro">A wiry fixer called Nib leans in at the back door. From tonight you can send any purchase to the back room instead of the caravan: no audit, but each item adds 2 heat, and the more heat, the likelier a raid.</p>`:`<p class="intro">${n?`${n} item${n==1?"":"s"} on the shelf. `:""}The caravan pays full appraisal for clean goods, and the Assessor checks everything it carries.</p>`}<div class="rows">${rows}</div></div><div class="dk-r">${back?`<div class="gauge">${I("ember")}<span>Raid risk tonight</span><b class="${rk>=45?"tb":rk?"tw":"tg"}">${rk}%</b><span class="meter" aria-hidden="true"><i class="${rk>=45?"hi":rk?"md":"lo"}" style="width:${Math.max(rk,2)}%"></i></span></div>`:""}<button class="btn gold wide" data-a="settle">${I("moon")}Settle the night</button></div></div>`}
+function desk(){if(TITLE)return"";
+ if(S.ph=="counter"){const c=S.q[S.qi],pk=S.acc&&!c.done,nt=c.done?"":note();return `<div class="dk"><div class="dk-l">${c.lic?slip(c,pk,"lic-desk"):""}${pk?"":nt}<p class="pin">Today's Guild order<b>${ORD[S.day][0]}</b><span>+${gp(ORD[S.day][1])} if done</span></p></div><div class="dk-c">${tip(c,pk)}${pk?"":nt}</div><div class="dk-r">${actions(c,pk)}</div></div>`}
+ if(S.ph=="night"&&!S.settled)return shelf();
+ if(S.ph=="tintro"||S.ph=="toutro")return `<div class="dk nt"><p class="idle">${S.ph=="tintro"?"Old Vell spreads her battered Codex across the counter.":"Old Vell hangs the keys on their hook, within your reach."}</p></div>`;
+ return `<div class="dk nt"><p class="idle">${S.ph=="end"?"The week is done.":S.ph=="night"?"The shutters are down for the night.":"The counter is swept and the lantern trimmed."}</p></div>`}
+const rev=()=>`<h3>How the day went</h3><div class="scroll"><table class="stack"><thead><tr><th>Seller</th><th>Item</th><th>You</th><th>Truth</th><th>Call</th></tr></thead><tbody>${review(S).map(r=>`<tr><td data-l="Seller">${esc(r.who)}</td><td data-l="Item">${esc(r.item)}</td><td data-l="You">${esc(r.act)}</td><td data-l="Truth">${esc(r.truth)}</td><td data-l="Call" class="${r.tone=="good"?"tg":r.tone=="bad"?"tb":""}">${esc(r.call)}</td></tr>`).join("")}</tbody></table></div>`;
+const rankOf=()=>S.end=="suspended"?"Disgraced fence":S.end=="evicted"?"Gutter pawn":S.till>=3000?"Legend of Marrowgate":S.till>=1800?"Guild darling":S.till>=700?"Licensed fence":"Back-alley broker";
+const summary=()=>`I ran The Fence for a week: ${rankOf()}, ${gp(S.till)} in the till, ${S.st.caught} crooks caught, best streak ${S.best}.`;
+const resetBtn=(cl="")=>`<button class="btn ${cl}" data-a="reset">${S.sure?"Tap again to start over":"Start a new week"}</button>`;
+function bookOv(){const tab=S.ui.tab||"rules",n=S.tut?6:Math.min(S.day,6),T=[["rules","Rulebook"],["codex","Codex"],["ledger",`Ledger (${S.ledger.length})`]];
+ const body=tab=="rules"?`<ol class="rules">${RULES.slice(0,n).map(([t,d],i)=>`<li${i==S.day-1&&!S.tut?' class="new"':""}><b>${t}.</b> ${d}</li>`).join("")}</ol><p>Forged, copied or stolen: report it and point at the tell. Name it right for the full bounty (60g, or 100g for stolen goods); each one in a row raises it, ×1.5, ×2, up to ×3. Point wrong and you get half. Report an honest seller and the Watch fines you 100g.</p>`
+ :tab=="codex"?`<div class="scroll"><table><thead><tr><th>Base</th><th>Gear</th><th>Depth</th><th>Max durability</th><th>Value</th></tr></thead><tbody>${B.map(b=>`<tr><td>${b.n}</td><td>${b.g}</td><td class="n">${b.d}</td><td class="n">${b.m||"none"}</td><td class="n">${b.v}g</td></tr>`).join("")}</tbody></table></div><div class="scroll"><table><thead><tr><th>Word</th><th>Effect</th><th>Range</th><th>Allowed on</th><th>Depth</th><th>Value</th></tr></thead><tbody>${W.map(w=>`<tr><td>${w.n}</td><td>${SN[w.s]}</td><td class="n">${rt(w)}</td><td>${w.a?w.a.map(g=>GEAR[g]).join(", "):"any gear"}</td><td class="n">${w.d}</td><td class="n">${w.v}g</td></tr>`).join("")}</tbody></table></div>`
+ :S.ledger.length?`<ul class="led">${S.ledger.map(e=>{const ic=icon(e.it);return `<li>${ic?`<img src="img/i-${ic}.webp" alt="">`:""}<span><b>${esc(iname(e.it))}</b><br>Mark ${mk(e.k)}, Day ${e.day}, from ${esc(e.who)}</span></li>`}).join("")}</ul>`:`<p>Every mark you buy is listed here.</p>`;
+ return `<article class="panel paper book" role="dialog" aria-modal="true" aria-label="The book"><div class="bhead"><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-a="tab" data-k="${k}" aria-selected="${tab==k}">${l}</button>`).join("")}</div><button class="xbtn" data-a="book" aria-label="Close the book">${XI}</button></div>${body}<div class="bfoot"><button class="btn" data-a="sound">${S.ui.mute?"Sound: off":"Sound: on"}</button>${S.tut?"":`<button class="btn" data-a="tlearn">Replay the tutorial</button>${resetBtn()}`}</div></article>`}
+const EMB=Array.from({length:22},(_,i)=>`<i style="left:${(3+i*41%94).toFixed(1)}%;animation-delay:-${(i*.83%9).toFixed(2)}s;animation-duration:${7+i%5*1.3}s;transform:scale(${.6+i%3*.3})"></i>`).join("");
+function overlay(){if(TITLE){const cont=S.day>1||S.ph!="morning",nb=!cont&&!tutDone(),learn=g=>`<button class="btn big${g?" gold shine":""}" data-a="tlearn">${I("tome")}Learn the trade</button>`,btns=nb?`${learn(1)}<button class="btn big" data-a="continue">Begin the week</button>`:`<button class="btn gold big shine" data-a="continue">${I("door")}${cont?`Continue Day ${S.day}`:"Begin the week"}</button>${learn(0)}${cont?resetBtn("big"):""}`;return["title",`<div class="embers" aria-hidden="true">${EMB}</div><div class="titlecard" role="dialog" aria-label="The Fence"><h1 class="sr">The Fence</h1><img class="biglogo" src="img/logo.webp" alt=""><p class="tagline">Seven nights at the buy counter of Marrowgate. Catch the forgers, fence what you dare, make the rent.</p><div class="tbtns">${btns}</div>${nb?`<p class="tnote">New here? Old Vell walks you through a practice day. It takes about six minutes.</p>`:""}<button class="link" data-a="sound">${S.ui.mute?"Sound is off":"Sound is on"}</button></div>`]}
+ if(S.ui.book)return["book",bookOv()];
+ if(S.ph=="morning"){const d=S.day,r=RULES[d-1],o=ORD[d];return["notice",`<article class="panel paper notice" role="dialog" aria-label="Guild notice">${I("seal","wax")}<h2>Day ${d}</h2><h3>${r?r[0]:"Audit day"}</h3><p class="rule">${r?r[1]:"No new rule today. Everything you've learned applies."}</p><p class="news">${NEWS[d]}</p><div class="order"><span>Guild order: <b>${o[0]}</b></span><b>+${gp(o[1])}</b></div>${d==1?HOW:""}<button class="btn gold wide shine" data-a="open">${I("door")}Open the shop</button></article>`]}
+ if(S.ph=="night"&&S.settled)return["crier",`<article class="panel paper crier" role="dialog" aria-label="The Marrowgate Crier"><p class="mast">The Marrowgate Crier</p><p class="hl">${esc(S.news)}</p><p class="sub">${S.tut?"The practice day":`Day ${S.day}`}. The fence's till stands at ${gp(S.till)}${S.best>1?`, and the best streak so far is ${S.best}`:""}.</p><h3>Tonight</h3><ul class="rlist">${S.night.map(([t,s])=>`<li class="${t=="good"?"tg":t=="bad"?"tb":""}">${esc(s)}</li>`).join("")}</ul>${rev()}${S.tut?"":`<button class="btn gold wide" data-a="${S.end?"end":"morning"}">${I(S.end?"door":"candle")}${S.end?"See how the week went":`Open Day ${S.day+1}`}</button>`}</article>`]
+ if(S.ph=="end"){const E={paid:["You made rent",`The Fence stays open another week, with ${gp(S.till)} left after rent.`],evicted:["The Guild takes the counter",`Rent was ${gp(RENT)} and the till held ${gp(S.till)}.`],suspended:["License suspended","Three citations in one week. The Guild closes your counter."]}[S.end];
+  return["end",`<article class="panel iron endcard" role="dialog" aria-label="End of the week"><h2 class="metal">${E[0]}</h2><p>${E[1]}</p><div class="rankbox">${MEDAL}<div><p style="color:var(--dim)">Your rank</p><p class="rank metal">${rankOf()}</p></div></div><div class="figs"><div>Till<b>${gp(S.till)}</b></div><div>Bounties<b>${gp(S.st.bounty)}</b></div><div>Crooks caught<b>${S.st.caught}</b></div><div>Best streak<b>${S.best}</b></div><div>Guild orders<b>${S.st.orders} of 7</b></div><div>Seized from you<b>${S.st.seized}</b></div><div>Wrong reports<b>${S.st.wrong}</b></div><div>Back-room deals<b>${S.st.back}</b></div></div><div class="two"><button class="btn gold" data-a="copy">${S.copied?"Copied":"Copy your week"}</button><button class="btn" data-a="restart">${I("door")}Play again</button></div></article>`]}
+ return["",""]}
+function burst(v){const g=$(".gold-res"),src=$(".tip")||$("#desk");if(!g||!src)return;const a=(v>0?src:g).getBoundingClientRect(),b=(v>0?g:src).getBoundingClientRect(),L=$("#fxl"),n=Math.min(12,3+Math.round(Math.abs(v)/70));
+ for(let i=0;i<n;i++){const c=document.createElement("img");c.src="img/u-coins2.webp";c.alt="";c.className="coin";const x0=a.left+a.width/2+(Math.random()-.5)*80,y0=a.top+a.height/2+(Math.random()-.5)*40,dx=b.left+b.width/2-x0,dy=b.top+b.height/2-y0;c.style.left=x0-15+"px";c.style.top=y0-15+"px";L.appendChild(c);
+  const an=c.animate([{transform:"translate(0,0) scale(.4) rotate(0deg)",opacity:0},{transform:`translate(${dx*.25+(Math.random()-.5)*60}px,${dy*.25-80}px) scale(1) rotate(180deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.5) rotate(360deg)`,opacity:.9}],{duration:800,delay:i*55,easing:"cubic-bezier(.3,.1,.3,1)",fill:"both"});an.onfinish=()=>c.remove()}}
+function cine(t){const e=document.createElement("div");e.className="cine";e.innerHTML=`<span class="metal">${esc(t)}</span>`;$("#fxl").appendChild(e);setTimeout(()=>e.remove(),2000)}
+function count(){cancelAnimationFrame(raf);const from=shown==null?S.till:shown,to=S.till;if(from==to||still()){shown=to;return}const t0=performance.now();
+ const step=t=>{const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);shown=Math.round(from+(to-from)*e);const el=$(".tv");if(el)el.textContent=gp(shown);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function draw(){const G=$("#game"),fk=fkey(document.activeElement);G.classList.toggle("t",TITLE);$("#hud").innerHTML=hud();const sp=stageParts();$("#spr").innerHTML=sp.spr;$("#sto").innerHTML=sp.over;$("#stage").classList.toggle("night",sp.night);$("#desk").innerHTML=desk();
+ const[kind,html]=overlay(),O=$("#ov"),changed=kind!=lastOv;O.innerHTML=html;O.className=kind?"ov-"+kind+(changed?" anim":""):"";lastOv=kind;
+ const reduce=still(),g=$(".gold-res");
+ for(const v of S.fx){if(g){const s=document.createElement("span");s.className="fxt "+(v>0?"up":"dn");s.textContent=(v>0?"+":"−")+gp(Math.abs(v));g.appendChild(s)}if(!reduce)burst(v)}
+ if(S.shake&&!reduce){G.classList.remove("shake");void G.offsetWidth;G.classList.add("shake");snd("boom")}
+ if(S.cine&&!reduce)cine(S.cine);
+ if(KB){let f=null;if(changed)f=kind?O.querySelector("[data-a]"):$("#desk [data-a]");else if(fk)f=[...document.querySelectorAll("[data-a]")].find(e=>fkey(e)==fk&&e.offsetParent);if(f)f.focus({preventScroll:true})}
+ if(!TITLE)count();
+ S.fx=[];S.anim=false;S.shake=false;S.cine="";S.bub=false;S.copied=false;const c=S.q[S.qi];if(S.ph=="counter"&&c&&c.done)c.done.shown=true;save();coach()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!S)return;const a=b.dataset.a,c=S.q[S.qi];if(a!="reset")S.sure=false;
+ if(S.tut&&!TITLE&&!tutGate(a,b))return draw();
+ if(a=="copy"){try{navigator.clipboard.writeText(summary()).then(()=>{S.copied=true;draw()},()=>{})}catch(err){}return}
+ if(a=="look"){S.look={t:b.dataset.t,n:b.dataset.n};S.ui.looked=true}
+ else if(a=="tab")S.ui.tab=b.dataset.k;
+ else if(a=="book")S.ui.book=!S.ui.book;
+ else if(a=="sound")S.ui.mute=!S.ui.mute;
+ else if(a=="tlearn")startTut();
+ else if(a=="tskip"||a=="tend")endTut(false);
+ else if(a=="tbegin")endTut(true);
+ else if(a=="continue"){TITLE=false;shown=S.till;S.anim=true;if(S.ph=="morning")S.cine=`Day ${S.day}`;snd("bell")}
+ else if(a=="open"){S.ph="counter";S.qi=0;arrive(S);S.anim=true;snd("bell")}
+ else if(a=="counter")S.ctr=r5(c.ask*.8);
+ else if(a=="cancel")S.ctr=null;
+ else if(a=="report")S.acc=true;
+ else if(a=="unpick")S.acc=false;
+ else if(a=="pick"){S.acc=false;act(S,"accuse",b.dataset.f);fxSound(c);if(c.done&&c.done.act=="fined")S.shake=true}
+ else if(a=="offer"){act(S,"offer",S.ctr);S.ctr=null;S.bub=!c.done;fxSound(c)}
+ else if(a=="buy"||a=="refuse"||a=="deal"||a=="nodeal"){act(S,a);fxSound(c)}
+ else if(a=="next")doNext();
+ else if(a=="route")S.buys[+b.dataset.i].route=b.dataset.r;
+ else if(a=="settle"){const t0=S.till;settle(S);snd(S.till>=t0?"coin":"bad");if(S.night.some(([t])=>t=="bad"))S.shake=true}
+ else if(a=="morning"){morning(S);S.anim=true;S.cine=`Day ${S.day}`}
+ else if(a=="end"){S.ph="end";S.anim=true;snd(S.end=="paid"?"good":"bad")}
+ else if(a=="restart"||(a=="reset"&&S.sure)){S=Object.assign(fresh(),{ui:Object.assign(S.ui,{book:false})});TITLE=false;shown=S.till;S.cine="Day 1";snd("bell")}
+ else if(a=="reset")S.sure=true;
+ if(S.tut&&!TITLE)tutStep(a,b);
+ draw()});
+document.addEventListener("input",e=>{if(e.target.id=="off"){S.ctr=+e.target.value;$("#offv").textContent=gp(S.ctr)}});
+document.addEventListener("keydown",e=>{KB=true;if(e.key=="Escape"&&S&&S.ui.book){S.ui.book=false;draw()}},true);
+document.addEventListener("pointerdown",()=>{KB=false},true);
+$("#dust").innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(6+i*37%88).toFixed(1)}%;top:${(12+i*53%70).toFixed(1)}%;animation-delay:-${(i*.7).toFixed(1)}s;animation-duration:${7+i%5}s"></i>`).join("");
+function start(d){let s=d&&d.v==2?d:null;if(s)TITLE=false;else s=realSave();S=s||fresh();S.ui=S.ui||{};S.ui.book=false;S.anim=true;shown=S.till;draw()}
+addEventListener("resize",()=>{if(S&&S.tut)place()});
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
