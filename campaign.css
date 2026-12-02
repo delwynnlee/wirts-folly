@@ -1,0 +1,91 @@
+#ov.ov-bell {
+  color: #e3dbca;
+  background: radial-gradient(ellipse at 50% 20%, #1b1b1be0, #060708f5);
+}
+.bell-panel {
+  width: min(100%, 1070px);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: minmax(240px, .8fr) minmax(380px, 1.3fr);
+  border: 1px solid #706047;
+  box-shadow: 0 24px 100px #000, inset 0 0 0 4px #171718;
+  background: #181719;
+  scrollbar-color: #6f6252 #19181a;
+}
+.bell-scene {
+  position: relative;
+  isolation: isolate;
+  min-height: 370px;
+  background: center / cover no-repeat;
+  border-right: 1px solid #645440;
+  display: flex;
+  align-items: flex-end;
+}
+.bell-act-1 {background-image:url(img/act-1.webp),url(img/tristram.webp)}
+.bell-act-2 {background-image:url(img/act-2.webp),url(img/tristram.webp)}
+.bell-act-3 {background-image:url(img/act-3.webp),url(img/tristram.webp)}
+.bell-scene::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(to top, #080a0cf5, #11101408 55%);
+}
+.bell-setting {padding: clamp(20px, 3vw, 42px); color: #ede6d8}
+.bell-setting>p:nth-child(2) {
+  margin: .4rem 0 .25rem;
+  font: 500 clamp(1.8rem, 3.1vw, 3.3rem)/1.03 Cinzel, Georgia, serif;
+}
+.bell-setting>span {color:#d0c4af;font:italic 1.12rem "IM Fell English", Georgia, serif}
+.bell-small,.bell-offer-meta {
+  color:#d2ad72;
+  font: 650 .77rem/1.4 Cinzel,Georgia,serif;
+  text-transform: uppercase; letter-spacing:.13em;
+}
+.bell-body {padding: clamp(20px, 3vw, 44px); align-self: center}
+.bell-body h2 {margin:.5rem 0 .85rem;font:600 clamp(1.8rem, 3.1vw, 2.9rem)/1.1 Cinzel,Georgia,serif;text-wrap:balance}
+.bell-story,.bell-reply>p:not(.bell-small),.bell-ending>p:not(.bell-small,.bell-trust) {font:1.14rem/1.45 "IM Fell English",Georgia,serif;color:#ded5c8}
+.bell-choices {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:1.3rem 0 .9rem}
+.bell-offer {display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;border:1px solid #75664b;background:linear-gradient(125deg,#35332e,#1a1b1b);padding:.9rem;color:#d8d3c6;transition:background .16s, border-color .16s}
+.bell-offer:hover,.bell-offer:focus-visible {background:linear-gradient(125deg,#4a3c2b,#242322);border-color:#e5be87}
+.bell-offer:disabled {cursor:not-allowed;opacity:.58}
+.bell-offer-meta {font-size:.71rem;letter-spacing:.075em}
+.bell-offer>strong {font:600 1.08rem/1.23 Cinzel,Georgia,serif;color:#f6e5c5}
+.bell-offer>span:not(.bell-offer-meta) {font-size:1rem;line-height:1.25}
+.bell-offer>b {margin-top:auto;padding-top:4px;font-size:.96rem;color:#d7b982}
+.bell-brief {border-top:1px solid #574b38;margin-top:.75rem;padding:.55rem 0;color:#ccc5b8}
+.bell-brief p+p {margin-top:.4rem}
+.bell-brief b {color:#e4d5ba}
+.bell-history,.bell-rules {margin-top:.65rem;font-size:1rem}
+.bell-history summary,.bell-rules summary,.bell-mission summary {cursor:pointer;color:#d2bc94;text-decoration:underline;text-underline-offset:3px}
+.bell-history ol {margin: .5rem 0 0;padding-left:1.4rem}
+.bell-history li+li {margin-top:.5rem}
+.bell-history span {display:block;color:#c5bcae}
+.bell-standing {display:flex;gap:1.1rem;border-top:1px solid #4a4338;margin-top:1rem;padding-top:.6rem;color:#cbbda6}
+.bell-standing b,.bell-trust {color:#e7c38e}
+.bell-echo {color:#bfb6a7;margin-top:.55rem;font:italic 1rem/1.35 "IM Fell English",Georgia,serif}
+.bell-reply,.bell-ending {margin:.8rem 0 1rem;border-left:2px solid #ac8951;padding:.4rem 0 .4rem 1rem}
+.bell-reply h3,.bell-ending h3 {margin:.25rem 0 .4rem;font:600 1.25rem/1.3 Cinzel,Georgia,serif}
+.bell-reply b {display:block;color:#dcc397;margin-top:.45rem}
+.bell-trust {margin-top:.5rem;font-size:.94rem}
+.bell-mission {color:#dac79f;font-size:.96rem;padding:.45rem .75rem;background:#1a1611cc;border:1px solid #68543b;margin-top:.45rem}
+.bell-mission p {margin-top:.2rem;line-height:1.25}
+@media(max-width:720px) {
+  #ov.ov-bell {padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+  .bell-panel {display:block}
+  .bell-scene {min-height:clamp(100px,21dvh,165px);background-position:center 42%;border-right:0;border-bottom:1px solid #645440}
+  .bell-setting {padding:.8rem 1.1rem}
+  .bell-setting>p:nth-child(2) {font-size:1.65rem;margin:.15rem 0}
+  .bell-setting>span {font-size:1rem}
+  .bell-body {padding:1rem}
+  .bell-body h2 {font-size:1.7rem}
+  .bell-choices {margin:.8rem 0}
+  .bell-offer {padding:.65rem}
+}
+@media(max-width:390px) {.bell-choices {grid-template-columns:1fr}}
+@media(max-height:480px) and (min-width:721px) {.bell-scene {min-height:240px}.bell-body{padding:1.1rem}.bell-setting{padding:1.1rem}}
+.bell-menu {border:0;padding:.5rem 0;margin-top:.45rem;background:transparent;color:#c4b8a3;font-size:.95rem;text-decoration:underline;text-underline-offset:3px}
+.bell-brief .how {color:#ccc5b8;margin-top:.5rem}
+.bell-routing {flex-wrap:wrap}
+.bell-route-help {flex-basis:100%;color:#cfbd99;font-size:.95rem;line-height:1.3}
+.bell-arrival {margin:.65rem 0;color:#ddc69e;font-size:1rem}
+.bell-arrival b {display:block}
