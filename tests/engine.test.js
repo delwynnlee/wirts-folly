@@ -3,7 +3,7 @@ const fs=require("fs");
 const src=fs.readFileSync(process.argv[2]||require("path").join(__dirname,"..","index.html"),"utf8");
 const script=src.split("<script>")[1].split("</script>")[0];
 try{new Function(script);console.log("whole script parses: ok")}catch(e){console.log("SYNTAX ERROR",e.message);process.exit(1)}
-const eng=src.split("/*ENGINE*/")[1].split("/*END*/")[0];
+const eng=require("./engine-source")(process.argv[2]);
 const E={};
 new Function("E",eng+";Object.assign(E,{genuine,check,make,queue,act,settle,review,arrive,morning,appr,raidRisk,TAKE,RENT,rng,iname});")(E);
 // 1) every generated seller verifies, and every tell points at something on the card
@@ -20,6 +20,7 @@ for(let n=0;n<700;n++)for(let day=1;day<=7;day++)for(const k of kinds[day]){
   for(const x of v){if(!x.f.length||!x.f.every(f=>onCard(c,f))){badField++;if(badField<4)console.log("BAD FIELD",JSON.stringify(c.it),x)}}
 }
 console.log({made,bad,badField});
+require("node:assert/strict").equal(bad+badField,0,"All generated sellers must have exactly their intended result and visible tells");
 // 2) weeks with bots
 let seedr=99;const rand=()=>(seedr=seedr*16807%2147483647)/2147483647;
 const offerFor=c=>{const t=E.TAKE[c.kind];let o=Math.ceil(t*c.ask/5)*5;if(t==.5&&o<=t*c.ask)o+=5;return o};

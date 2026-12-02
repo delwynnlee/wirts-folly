@@ -368,6 +368,67 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bfoot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .bfoot .btn{min-height:44px;font-size:14px}
 
+.title-tools{display:flex;align-items:center;gap:clamp(12px,2.5vw,32px)}
+.unique .nm,.irow.unique .rowt b{color:#e1bd78}
+.unique .wd{border-bottom-color:#c0a36b91}
+.unique .ty .wd{padding:0}
+.unique .sock{background:radial-gradient(ellipse at 50% 65%,#483b24,#1e1d19 64%,#0e0f0e)}
+.unique .sock img{max-width:86%;max-height:86%}
+.power-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px;align-items:center}
+.unique .ln{color:#e9ddc4;line-height:1.18;text-wrap:balance}
+.power-grid .ln{font-size:15px}
+.unique .ln .pk{padding:2px 4px}
+.unique .power-grid .pk{display:block;margin:1px auto;width:100%}
+.ink-link,.entry-back{display:inline-block;min-height:0;padding:0;border:0;background:none;color:#64401a;font:700 16px/1.25 "Alegreya Sans",sans-serif;text-decoration:underline;text-underline-offset:3px}
+.entry-back{min-height:36px;margin-bottom:7px}
+.register-head{margin:12px 0 13px;border-top:1px solid #80674277;padding-top:13px}
+.book .register-head h2,.book .relic-heading h2{margin:0;font:700 clamp(22px,3.5vw,30px)/1.15 Cinzel,Georgia,serif}
+.register-head p{margin:4px 0 0;font:italic 16px/1.35 "IM Fell English",Georgia,serif}
+.register-tools{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.register-tools input{flex:1;min-width:0;height:40px;border:1px solid #74604b;border-radius:2px;padding:6px 10px;background:#fcf2deb8;color:#302519;font:16px "Alegreya Sans",sans-serif}
+.register-tools input::placeholder{color:#675845}
+.register-tools output{flex:none;color:#5d4936;font:600 14px/1.1 "Alegreya Sans",sans-serif}
+.relic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;max-height:min(50dvh,480px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#857457 #211e19;border:1px solid #57452e;background:#574b38}
+.relic-row{display:flex;align-items:center;gap:12px;min-width:0;min-height:65px;padding:6px 11px;border:0;border-radius:0;background:linear-gradient(100deg,#252520,#1c1c1a);text-align:left}
+.relic-row:hover,.relic-row:focus-visible{background:linear-gradient(100deg,#3f3729,#29251e)}
+.relic-row[hidden],.register-empty[hidden]{display:none}
+.relic-row img{flex:none;width:44px;height:46px;object-fit:contain;filter:drop-shadow(0 2px 3px #000)}
+.relic-row strong{display:block;color:#dec18a;font:600 15px/1.22 Cinzel,Georgia,serif}
+.relic-row small{display:block;margin-top:3px;color:#c3b49e;font:14px/1.1 "Alegreya Sans",sans-serif}
+.register-empty{margin:12px 0 4px;color:#5f4936}
+.relic-heading{display:flex;align-items:center;gap:clamp(12px,3vw,24px);padding:clamp(12px,3vw,23px);border:1px solid #786143;background:radial-gradient(ellipse at 13% 90%,#433b2f,#242520 51%,#151715);box-shadow:inset 0 0 0 3px #151512,inset 0 0 0 4px #b1986959}
+.relic-heading img{flex:none;width:clamp(64px,15vw,108px);height:clamp(74px,16vw,115px);object-fit:contain;filter:drop-shadow(0 3px 5px #000)}
+.book .relic-heading h2{color:#ead098;text-wrap:balance}
+.relic-heading p{margin:5px 0 0;color:#d2c4ae;font:16px/1.25 "IM Fell English",Georgia,serif}
+.relic-record h3{margin:16px 0 3px;font:700 17px Cinzel,Georgia,serif}
+.relic-record ul{margin:0;padding-left:20px;line-height:1.5}
+.relic-record li::marker{color:#825e2d}
+.relic-values{display:flex;flex-wrap:wrap;gap:10px 24px;margin:13px 0 6px;padding:9px 0;border-block:1px solid #826d4c66}
+.relic-values dt{color:#584637;font-size:13px}.relic-values dd{margin:1px 0 0;font-weight:700}
+.relic-history{margin:9px 0 0;font:italic 15px/1.4 "IM Fell English",Georgia,serif}
+.tab-short{display:none}
+@media(max-width:600px){
+ .title-tools{gap:14px}.title-tools .audio-control span{display:none}
+ .title-tools .audio-control{min-width:30px;justify-content:center}
+ .bhead{gap:4px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px}.tabs button{padding:4px 0;font-size:12px}.xbtn{width:36px;flex:none}
+ .tab-wide{display:none}.tab-short{display:inline}
+ .relic-list{grid-template-columns:1fr}.relic-row{min-height:54px}.relic-row img{height:40px}
+ .register-tools{gap:7px}.register-tools output{font-size:13px}
+ .unique .ln{font-size:15px}.unique .power-grid .ln{font-size:14px}
+ .dk:has(.unique.picking) .dk-r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+ .dk:has(.unique.picking) .banner{padding:8px 10px;font-size:15px;line-height:1.2}
+}
+@media(min-aspect-ratio:1/1) and (min-width:760px){#game:has(.tip.unique){grid-template-rows:auto minmax(0,1fr) minmax(45%,max-content)}}
+@media(max-aspect-ratio:1/1) and (max-height:720px){#game:has(.tip.unique){grid-template-rows:auto minmax(80px,1fr) minmax(68%,max-content)}}
+@media(max-width:350px) and (max-height:650px){
+ .dk:has(.unique) .note:not([role=status]){display:none}
+ .dk .tip.unique{width:100%;padding:1px 4px}
+ .unique .thead{gap:7px}.unique .sock{width:44px;height:44px}
+ .unique .item-foot{display:flex;gap:6px;align-items:center;justify-content:space-evenly;flex-wrap:wrap}
+ .unique .dbar{display:none}.unique .dur{white-space:nowrap}
+ .dk:has(.unique) .acts .btn{min-height:52px;padding:4px 2px;font-size:12px}
+ .dk:has(.unique) .acts img{width:25px;height:25px}
+}
 .notice-source{margin:0 0 8px;color:#5a3926;font:700 12px/1.2 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
 .codex-note{margin:0 0 12px;font:italic 16px/1.35 "IM Fell English",Georgia,serif}
 /* effects layer */
@@ -423,6 +484,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <div id="coach" hidden role="region" aria-label="Wirt’s lesson"></div>
 <div id="fxl" aria-hidden="true"></div>
 </div>
+<script src="unique-items.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -441,10 +503,20 @@ const FW={pre:[["Gleaming","dmg"],["Hallowed","arm"],["Sundered","hit"]],suf:[["
 const FB={Weapon:["Great falchion","Bone wand","War scythe"],Helm:["Tower helm"],"Body armor":["Bone mail"],Shield:["Spiked targe"],Jewelry:["Torc"]};
 const base=n=>B.find(b=>b.n==n),word=n=>W.find(w=>w.n==n),isSuf=n=>n.startsWith("of ");
 const cap=s=>s.replace(/(^|\s)\w/g,c=>c.toUpperCase());
-const iname=it=>[...it.w.filter(n=>!isSuf(n)),cap(it.b),...it.w.filter(isSuf)].join(" ");
-const depth=it=>Math.max((base(it.b)||{d:0}).d,...it.w.map(n=>(word(n)||{d:0}).d));
-const value=it=>(base(it.b)||{v:0}).v+it.w.reduce((a,n)=>a+(word(n)||{v:0}).v,0);
-const expMax=it=>base(it.b).m+((it.l.find(l=>l[0]=="dur")||[0,0])[1]);
+const uniques=new Map(UNIQUE_ITEMS.map(u=>[u.id,u]));
+const uniqueOf=it=>uniques.get(it.unique);
+const uniqueTier=u=>Math.ceil(u.qlvl/4);
+const uniquePrice=u=>r5(4*Math.sqrt(u.worth));
+const iname=it=>uniqueOf(it)?.name||[...it.w.filter(n=>!isSuf(n)),cap(it.b),...it.w.filter(isSuf)].join(" ");
+function depth(it){
+ const u=uniqueOf(it);
+ return u?uniqueTier(u):Math.max((base(it.b)||{d:0}).d,...it.w.map(n=>(word(n)||{d:0}).d));
+}
+function value(it){
+ const u=uniqueOf(it);
+ return u?uniquePrice(u):(base(it.b)||{v:0}).v+it.w.reduce((a,n)=>a+(word(n)||{v:0}).v,0);
+}
+const expMax=it=>uniqueOf(it)?.maxDur??(base(it.b).m+((it.l.find(l=>l[0]=="dur")||[0,0])[1]));
 const mk=k=>k.slice(0,4)+"·"+k.slice(4);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -453,6 +525,23 @@ const shuffle=(R,a)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(
 const hex=R=>Math.floor(R()*4294967296).toString(16).toUpperCase().padStart(8,"0");
 const r5=x=>x<100?Math.max(5,Math.round(x/5)*5):Math.round(x/10)*10;
 const gp=n=>n.toLocaleString("en-US")+"g";
+// An en dash denotes a damage span. Two numbers joined by "to" denote one rolled stat.
+function powerRolls(power){
+ const range=/([+-]?)(\d+)(%?) to [+-]?(\d+)%?/.exec(power);
+ if(!range)return [power];
+ const [,sign,lo,unit,hi]=range;
+ return Array.from({length:Number(hi)-Number(lo)+1},(_,i)=>power.replace(range[0],sign+(Number(lo)+i)+unit));
+}
+const rollsById=new Map(UNIQUE_ITEMS.map(u=>[u.id,u.powers.map(powerRolls)]));
+function uniqueItem(u,R,mark,forged=false){
+ const ranges=rollsById.get(u.id),l=ranges.map(options=>pick(R,options));
+ if(forged){
+  const decoys=["+15 Magic","+30% fire resistance","Fast hit recovery","+8 Strength","Damage taken reduced by 3","+20 Life","-4 Dexterity"];
+  l[ri(R,0,l.length-1)]=pick(R,decoys.filter(p=>!ranges.some(options=>options.includes(p))));
+ }
+ const max=u.maxDur,d=max<0?"ind":max===0?null:[ri(R,Math.ceil(max*.35),max),max];
+ return {unique:u.id,b:u.base,w:[],l,d,k:mark};
+}
 const dur=(it,R)=>{if(base(it.b).g=="Jewelry")return null;if(it.w.includes("of the Unbroken"))return"ind";const m=expMax(it);return[ri(R,Math.ceil(m*.35),m),m]};
 function genuine(R,maxD,minD=1){for(let t=0;t<300;t++){const b=pick(R,B.filter(b=>b.d<=maxD)),ok=w=>w.d<=maxD&&(!w.a||w.a.includes(b.g)),P=W.filter(w=>!w.suf&&ok(w)),Q=W.filter(w=>w.suf&&ok(w)),ws=[];if(P.length&&R()<.6)ws.push(pick(R,P));if(Q.length&&(R()<.7||!ws.length))ws.push(pick(R,Q));if(!ws.length)continue;const it={b:b.n,w:ws.map(w=>w.n),l:ws.map(w=>[w.s,w.lo?ri(R,w.lo,w.hi):0]),k:hex(R)};if(depth(it)<minD)continue;it.d=dur(it,R);return it}return null}
 function fault(it,r,R){const b=base(it.b),have=it.l.map(l=>l[0]);
@@ -464,16 +553,29 @@ function fault(it,r,R){const b=base(it.b),have=it.l.map(l=>l[0]);
   const C=it.w.map((n,i)=>[word(n),i]).filter(([w])=>w.lo&&w.s!="dur");if(!C.length)return false;const[w,i]=pick(R,C);it.l[i]=[w.s,w.lo>2&&R()<.25?ri(R,1,w.lo-1):w.hi+ri(R,2,12)];return}
  if(r==6){if(!Array.isArray(it.d))return false;if(R()<.6)it.d[0]=0;else it.d[0]=it.d[1]+ri(R,2,6)}}
 function scar(it,R){if(!Array.isArray(it.d))return false;const e=it.d[1],m=e-ri(R,Math.max(4,Math.round(e*.15)),Math.max(5,Math.round(e*.4)));it.d=[Math.max(1,Math.min(it.d[0],m)),m]}
-function check(it,li,day,led){const v=[],b=base(it.b),ws=it.w.map(word),add=(r,c,why,f,x)=>v.push({r,c,why,f,...x});
- if(!b)add(1,1,`"${cap(it.b)}" isn't in the Codex`,["b"]);
- it.w.forEach((n,i)=>{if(!ws[i])add(1,1,`"${n}" isn't in the Codex`,["w"+i,"l"+i])});
- if(!v.length){const np=ws.filter(w=>!w.suf).length;
+function check(it,li,day,led){const v=[],b=base(it.b),u=uniqueOf(it),ws=it.w.map(word),add=(r,c,why,f,x)=>v.push({r,c,why,f,...x});
+ if(it.unique){
+  if(!u)add(1,1,"This unique is missing from Cain’s Codex",["u"]);
+  else if(it.b!==u.base)add(1,1,`Cain records ${u.name} as a ${u.base.toLowerCase()}`,["b","u"]);
+  else{
+   const remaining=[...rollsById.get(u.id)],fields=[];
+   it.l.forEach((power,i)=>{
+    const match=remaining.findIndex(options=>options.includes(power));
+    if(match===-1)fields.push("l"+i);else remaining.splice(match,1);
+   });
+   if(fields.length||remaining.length)add(2,1,`Its powers do not match Cain’s entry for ${u.name}`,fields.length?fields:["u"]);
+  }
+ }else{
+  if(!b)add(1,1,`"${cap(it.b)}" isn't in the Codex`,["b"]);
+  it.w.forEach((n,i)=>{if(!ws[i])add(1,1,`"${n}" isn't in the Codex`,["w"+i,"l"+i])});
+ }
+ if(!it.unique&&!v.length){const np=ws.filter(w=>!w.suf).length;
   if(np>1||ws.length-np>1)add(2,1,"It has more than one prefix or suffix",ws.map((w,i)=>(np>1?!w.suf:w.suf)?"w"+i:0).filter(Boolean));
   else{const need=ws.map(w=>w.s),f=[];it.l.forEach((l,i)=>{const j=need.indexOf(l[0]);if(j>=0)need[j]=null;else f.push("l"+i)});ws.forEach((w,i)=>{const j=need.indexOf(w.s);if(j>=0){need[j]=null;f.push("w"+i)}});if(f.length)add(2,1,"Its effect lines don't match the words in its name",f)}
   ws.forEach((w,i)=>{if(w.a&&!w.a.includes(b.g))add(3,1,`${w.n} never appears on ${GEAR[b.g]}`,["w"+i,"b"]);const j=it.l.findIndex(l=>l[0]==w.s),l=it.l[j];if(l&&w.lo&&(l[1]<w.lo||l[1]>w.hi))add(3,1,`${w.n} rolls ${rt(w)}, not ${line(w.s,l[1])}`,["l"+j,"w"+i])})}
  const e=led.find(e=>e.k==it.k);if(e)add(4,1,`Its mark is already in your Ledger (Day ${e.day}, from ${e.who})`,["k"]);
- if(li){if(li.exp<day)add(5,0,`The license expired on Day ${li.exp}`,["lic"]);const dp=depth(it);if(dp>li.tier)add(5,1,`Depth ${dp} is deeper than tier ${li.tier}`,["lic",...(b&&b.d>li.tier?["b"]:[]),...it.w.map((n,i)=>(word(n)||{d:0}).d>li.tier?"w"+i:0).filter(Boolean)],{stolen:1})}
- if(Array.isArray(it.d)){const[c,m]=it.d;if(c<=0)add(6,1,"0 durability: broken things crumble",["d"]);else if(c>m)add(6,1,`Durability ${c} is above its max of ${m}`,["d"]);if(b){const x=expMax(it);if(m>x)add(6,1,`Max durability ${m} is above the Codex's ${x}`,["d"]);else if(m<x)add(6,0,`Max durability ${m} is below ${x}: field-repaired, worth half`,["d"],{scar:1})}}
+ if(li){if(li.exp<day)add(5,0,`The license expired on Day ${li.exp}`,["lic"]);const dp=depth(it);if(dp>li.tier)add(5,1,`Depth ${dp} is deeper than tier ${li.tier}`,u?["lic","u"]:["lic",...(b&&b.d>li.tier?["b"]:[]),...it.w.map((n,i)=>(word(n)||{d:0}).d>li.tier?"w"+i:0).filter(Boolean)],{stolen:1})}
+ if(Array.isArray(it.d)){const[c,m]=it.d;if(c<=0)add(6,1,"0 durability: broken things crumble",["d"]);else if(c>m)add(6,1,`Durability ${c} is above its max of ${m}`,["d"]);if(b||u){const x=expMax(it);if(m>x)add(6,1,`Max durability ${m} is above the Codex's ${x}`,["d"]);else if(m<x)add(6,0,`Max durability ${m} is below ${x}: field-repaired, worth half`,["d"],{scar:1})}}
  return v}
 const GEN={miner:["Gilda","Dessa","Maud","Edda"],mage:["Lio","Corwen","Quill"],soldier:["Aldo","Hob","Tobin","Vance"],merchant:["Perrin","Ned","Mott"],raven:["Isolt","Sabine","Yara"],priest:["Elric","Jory","Anselm"],ranger:["Rook","Bryn","Kestrel"],beak:["Wren","Ulla","Fenna","Orla"]};
 const SAY={honest:["Found it on floor {f}. {a} gold.","{a} gold. Griswold can vouch for the iron.","It got me out of the cathedral alive. {a}."],desperate:["Pepin wants {a} for the salve. Take it.","My partner never came back up the cathedral stairs. {a} is enough.","Anything helps. {a}?"],forger:["Barely used. {a}.","{a}, quick sale.","Found it on floor {f}. {a} gold.","{a} gold. Griswold can vouch for the iron."],duper:["Fresh off floor {f}. {a}.","Got a good one for you. {a}."],thief:["{a}, and you never saw me.","{a}. Don't ask where.","Found it on floor {f}. {a}."],lapsed:["{a}. My license? I'm renewing tomorrow.","{a}. Don't mind the date on it."],scarred:["Mint condition. {a}.","Hardly a scratch on it. {a}."]};
@@ -505,10 +607,27 @@ function day6(led){return[
  {name:"Mira",p:"mira",kind:"lapsed",ask:240,q:"Two-forty. I'm renewing tomorrow.",it:{b:"Ring",w:["Ashen","of Lanterns"],l:[["fire",15],["lgt",12]],d:null,k:"6B12F0A9"},lic:lic(6,5)}
 ].filter(Boolean).map(c=>({...c,val:c.val||value(c.it)}))}
 const DECK={1:["honest","honest","desperate","forger"],2:["honest","honest","desperate","forger","forger"],3:["honest","honest","desperate","forger","forger"],4:["honest","honest","desperate","forger","duper"],5:["honest","desperate","forger","thief","lapsed","duper"],7:["honest","desperate","forger","lapsed","scarred"]};
+function stockUnique(q,day,seed){
+ if(day===6)return q;
+ const R=rng(seed*1879+day*5227),week=rng(seed^0x6b58d6a1);
+ const opener=uniques.get(pick(week,["butchers-cleaver","ring-of-truth"]));
+ const forgeryDay=pick(week,[2,3,4,5,7]);
+ const forged=day===forgeryDay||(day>2&&R()<.22);
+ const pos=q.findIndex(c=>c.kind===(forged?"forger":"honest"));
+ if(pos<0||q[pos].it.unique)return q;
+ const u=day===1?opener:shuffle(week,UNIQUE_ITEMS.filter(item=>item!==opener))[day-2];
+ const seller=q[pos],it=uniqueItem(u,R,seller.it.k,forged),val=uniquePrice(u);
+ const [lo,hi]=BAND[seller.kind],ask=r5(val*(lo+R()*(hi-lo)));
+ const pitches=["Cain will know the name. {a} gold.","Read the inscription yourself. {a} gold.","It cost me a night below the cathedral. {a}."];
+ Object.assign(seller,{it,val,ask,q:pick(R,pitches).replace("{a}",ask)});
+ if(seller.lic)seller.lic.tier=Math.max(seller.lic.tier,uniqueTier(u));
+ if(day===1&&pos>0)q.unshift(...q.splice(pos,1));
+ return q;
+}
 function queue(day,seed,led){if(day==6)return day6(led);const R=rng(seed*977+day*7919),used=new Set(),q=shuffle(R,DECK[day]).map(k=>make(R,k,day,used,led)||make(R,"forger",day,used,led)).filter(Boolean);
  if(day==4)q.splice(1,0,{name:"Brannoc",p:"brannoc",kind:"duper",ask:200,q:"Found it on floor two. Two hundred.",it:{b:"Hand axe",w:["Keen","of Sinew"],l:[["dmg",27],["str",4]],d:[22,28],k:"7C1E0B42"},lic:null,val:380});
  if(day==7){const h=dupeOf(led,"Hesk","hesk","My cousin Brannoc says you pay well.",9);if(h)q.splice(2,0,h);q.splice(4,0,{name:"Pim",p:"pim",kind:"thief",ask:450,q:"My old master won't be needing it. Four-fifty.",it:{b:"Broadsword",w:["Steady","of the Unbroken"],l:[["hit",4],["ind",0]],d:"ind",k:"A7C3E11D"},lic:lic(4,9),val:1600})}
- return q}
+ return stockUnique(q,day,seed)}
 const appr=c=>Math.round(c.val*(c.v&&c.v.some(x=>x.scar)?.5:1));
 function arrive(S){const c=S.q[S.qi];if(c&&!c.v)c.v=check(c.it,c.lic,S.day,S.ledger)}
 const SAYS={accept:{honest:["Done.","Fair enough. Deal.","May the Light keep you."],desperate:["Bless you.","Thank you, truly.","That'll feed us for a week."],forger:["Done! Lovely doing business.","Sold! Quick, before I change my mind."],duper:["Done. Plenty more where that came from.","Sold!"],thief:["Done. We never met.","Fine. Coin, quick."],lapsed:["Deal. I'll renew tomorrow, honest."],scarred:["Done, done."]},counter:["Can't do {o}. {c}, final.","{o}? Meet me at {c}.","Make it {c} and it's yours."],walk:["Insulting.","Griswold will give me more than that.","You'd rob a delver blind."],fold:["Bah. Not that low.","Forget it."],refuse:["Your loss.","Suit yourself.","Somebody else will buy it."],caught:["Unhand me!","It's a fair cop.","You can't prove... oh."],innocent:["How dare you!","I've done nothing wrong!","Ask Cain. He saw me carry it out."]};
@@ -530,7 +649,7 @@ function act(S,a,x){const c=S.q[S.qi];S.err="";if(!c||c.done)return;const t=TAKE
 const raidRisk=S=>{const n=S.buys.filter(b=>b.route=="back").length;return n?Math.min(.9,Math.max(0,(S.heat+2*n-2)*.12)):0};
 const ORD={1:["Buy 2 clean items",80,"cb",2],2:["Name 1 tell",80,"nail",1],3:["Make 250g of margin",100,"mg",250],4:["Name 2 tells",120,"nail",2],5:["Make no mistakes",150,"mist",0],6:["Name 3 tells",150,"nail",3],7:["Make 500g of margin",200,"mg",500]};
 function settle(S){const out=[],cars=S.buys.filter(b=>b.route!="back"),backs=S.buys.filter(b=>b.route=="back");let pay=0,n=0,cit=0,mg=0,mist=S.dn.wrong+S.dn.half,seized="",raid=false;
- for(const b of cars){const c=S.q[b.ci],bad=c.v.find(x=>x.c||x.r==5);if(bad){cit++;mist++;S.st.seized++;S.streak=0;seized=seized||iname(c.it);out.push(["bad",`The Assessor seizes the ${iname(c.it)}. ${bad.why}. You lose the ${gp(b.paid)} you paid and take a citation.`])}else{const ap=appr(c);pay+=ap;n++;mg+=ap-b.paid;if(ap<b.paid)mist++}}
+ for(const b of cars){const c=S.q[b.ci],bad=c.v.find(x=>x.c||x.r==5);if(bad){cit++;mist++;S.st.seized++;S.streak=0;seized=seized||iname(c.it);out.push(["bad",`The Assessor seizes ${iname(c.it)}. ${bad.why}. You lose the ${gp(b.paid)} you paid and take a citation.`])}else{const ap=appr(c);pay+=ap;n++;mg+=ap-b.paid;if(ap<b.paid)mist++}}
  if(n){S.till+=pay;out.push(["good",`The caravan pays ${gp(pay)} for ${n} clean item${n>1?"s":""}.`])}
  if(backs.length){const s=backs.length>1?"s":"",risk=raidRisk(S);S.heat+=2*backs.length;if(rng(S.seed*31+S.day*101)()<risk){raid=true;S.till-=200;cit++;S.heat=2;out.push(["bad",`The Watch raids the back room: ${backs.length} item${s} lost, a 200g fine and a citation.`])}else{const p=backs.reduce((a,b)=>a+Math.round(appr(S.q[b.ci])*.6),0);S.till+=p;S.st.back+=backs.length;out.push(["",`Nib pays ${gp(p)} for ${backs.length} item${s}. Heat rises to ${S.heat}.`])}}
  const o=ORD[S.day],got={cb:n,nail:S.dn.nail,mg,mist}[o[2]],done=o[2]=="mist"?mist==0:got>=o[3];
@@ -553,7 +672,7 @@ function review(S){return S.q.map((c,i)=>{const d=c.done||{act:"refused"},v=c.v|
  return{who:c.name,item:iname(c.it),act:{bought:`Bought, ${d.paid}g`,refused:"Refused",nailed:"Reported",reported:"Reported",fined:"Reported",walked:"Haggled"}[d.act],truth:cr?`${cr.stolen?"Stolen":cr.r==4?"Dupe":"Forged"}: ${cr.why}`:lg?lg.why:"Clean",call,tone}})}
 function morning(S){S.day++;S.ph="morning";S.q=queue(S.day,S.seed,S.ledger);S.qi=0;S.buys=[];S.night=null;S.news="";S.settled=false;S.look=null;S.acc=false;S.dn={nail:0,wrong:0,half:0}}
 /*END*/
-const RULES=[["Known goods","The base and every word on the item appear in the Codex."],["Name matches nature","Each word in the name gives exactly one effect line, and a magic item has at most one prefix and one suffix."],["Right range, right gear","Every value sits inside its word's range, and every word is allowed on that kind of gear."],["One mark, one item","The mark isn't already in your Ledger. If it is, the item in front of you is a copy."],["Licensed finders","The license is in date, and the item's depth (its deepest base or word) is no deeper than the license tier. Too deep means stolen. An expired license isn't a crime: refuse it."],["Wear tells the truth","Durability is above 0 and not above its max. The max matches the Codex, plus any durability word. A lower max means field repairs: legal, but worth half."]];
+const RULES=[["Known goods","Cain’s Codex lists every base and magic word. An item with a gold name has its own entry under Uniques."],["Name matches nature","Blue gear has at most one prefix and one suffix, with one effect per word. A unique must carry every power in its Codex entry, within the recorded ranges."],["Right range, right gear","Every value sits inside its word's range, and every word is allowed on that kind of gear."],["One mark, one item","The mark isn't already in your Ledger. If it is, the item in front of you is a copy."],["Licensed finders","Check the license date and tier. Blue gear uses the deepest base or word. A unique’s entry gives its tier. Goods above the finder’s tier are stolen. Refuse an expired license."],["Wear tells the truth","Durability is above 0 and within its max. Check the Codex for the maximum, including any durability bonus. A lower max means field repairs and halves the appraisal."]];
 const NEWS = {
  1: `Ogden wants ${gp(RENT)} for the stall by the seventh night. Wirt has ${gp(300)} in the till. The caravan pays full appraisal for clean goods at dusk, and keeping the stall costs ${gp(UPKEEP)} each night.`,
  2: "Griswold found two names hammered over the same inscription. The cathedral bell still rings, though the sexton is buried.",
@@ -563,12 +682,12 @@ const NEWS = {
  6: "Griswold can give a battered blade an edge again. He cannot put back the iron it has lost. The Assessor arrives tomorrow.",
  7: "The last caravan waits outside the cathedral gates. The Assessor has brought the books. Ogden has come for the rent."
 };
-const HOW=`<ul class="how"><li>Tap any word, the base or the mark on an item to check it against the Codex or your Ledger.</li><li>Buy clean items for less than they're worth, or haggle. Tonight the caravan pays full appraisal: the base's value plus each word's.</li><li>Spot a fake? Report it, then point at the tell for the full bounty. Refusing is always safe.</li></ul>`;
+const HOW=`<ul class="how"><li>Tap a gold name for the unique’s powers and appraisal. Tap blue gear word by word, or check its mark against your Ledger.</li><li>Buy clean items below appraisal, or haggle. The caravan pays their full value tonight.</li><li>Spot a fake? Report it, then point at the tell for the full bounty.</li></ul>`;
 const XI=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
 const SEALI=`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#9b2c24"/><circle cx="8" cy="8" r="3.5" fill="none" stroke="#5e1712" stroke-width="1.5"/></svg>`;
 const MEDAL=`<svg class="medal" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7de98"/><stop offset=".5" stop-color="#cf9f43"/><stop offset="1" stop-color="#93661f"/></linearGradient></defs><path d="M24 4h10l4 22H28zM38 4h10l-4 22H34z" fill="#8f2a22"/><circle cx="36" cy="44" r="22" fill="url(#mg)"/><circle cx="36" cy="44" r="16" fill="none" stroke="#5a3a10" stroke-width="2"/><path d="M36 33l3.5 7.5 8 .7-6 5.3 1.8 7.8-7.3-4.2-7.3 4.2 1.8-7.8-6-5.3 8-.7z" fill="#5a3a10"/></svg>`;
 const I=(k,c="")=>`<img${c?` class="${c}"`:""} src="img/u-${k}.webp" alt="">`;
-let S,AC=null,TITLE=true,lastOv="",shown=null,raf=0,KB=false,lastStep=-1,PT=0,PT2=0;
+let S,AC=null,TITLE=true,bookReturnKey="",lastOv="",shown=null,raf=0,KB=false,lastStep=-1,PT=0,PT2=0;
 const TKEY="fence-tut";
 /* ---------- tutorial: a scripted practice day with Wirt ---------- */
 const LESSONS=["Reading an item","Haggling","Unknown words","Extra lines","Impossible numbers","Copies","Licenses","Wear and repairs","The night"];
@@ -591,7 +710,7 @@ const PK=(at,f,s,h)=>({at,w:{a:["pick"],f},s,h,hx:PH});
 const TUT=[
  {ls:-1,s:"Name’s Wirt. I charge adventurers fifty gold just to look at my stock. Since you’re minding my counter, your first lesson’s free."},
  {ls:-1,s:"Adventurers haul things out of the cathedral and bring them here. The caravan pays full <b>appraisal</b> for clean goods at nightfall. Pay attention. A liar can cost us more than a demon.",bl:"Open the counter",go:()=>{S.ph="counter";S.qi=0;arrive(S);S.anim=true;snd("bell")}},
- {ls:0,at:"name",s:"Every magic item's name is made of words: a <b>prefix</b> (Keen), the <b>base</b> item (Short Sword) and a <b>suffix</b> (of Sinew)."},
+ {ls:0,at:"name",s:"Read blue gear word by word. Here you have a <b>prefix</b> (Keen), a <b>base</b> (Short Sword) and a <b>suffix</b> (of Sinew)."},
  {ls:0,at:"lines",s:"Each word gives <b>exactly one effect line</b>. Keen gives the damage, and of Sinew gives the Strength."},
  {ls:0,...LK("w0","Tap <b>Keen</b> to look it up in the <b>Codex</b>.","Tap the word Keen in the item's name.")},
  {ls:0,at:"note",s:"The Codex gives each word's <b>range</b>, the gear it appears on, how <b>deep</b> it's found and what it's <b>worth</b>. +28% is inside Keen's range, on a weapon. Good."},
@@ -646,7 +765,7 @@ const TUT=[
  {ls:8,at:"seg",free:["route"],s:"From Day 5, Nib buys out the back for <b>60%</b> of the appraisal, with no audit. Each item adds 2 <b>heat</b>, and heat makes a raid likelier. Route one if you like."},
  {ls:8,at:"settle",free:["route"],w:{a:["settle"]},s:"<b>Settle the night</b>.",h:"Tap Settle the night."},
  {ls:8,at:"rlist",s:"Each night costs <b>100g upkeep</b>, and meeting the day's <b>caravan order</b> pays a bonus. After Day 7, <b>3,000g rent</b> is due.",go:()=>{S.ph="toutro";S.anim=true}},
- {ls:-1,s:"You’ve got the eye for it. Keep Cain’s Codex close, watch the morning notices, and have my three thousand gold ready by the seventh night.",end:1}
+ {ls:-1,s:"One last thing. If a delver brings you a <b>gold name</b>, tap it. Cain wrote down the powers of every unique. And remember, I need three thousand gold by the seventh night.",end:1}
 ];
 const TT={name:".tip .nm",lines:".tip .ln",tip:".tip",note:".note",mark:'.tip [data-f="k"]',dur:".tip .dur",slip:".slip",book:".bookb",gold:".gold-res",seals:".seals",streak:".res.hot",rows:".shelf .rows",seg:".rows .irow:first-child .seg",settle:'[data-a="settle"]',rlist:".crier .rlist",haggle:".haggle,[data-a=offer]",deal:".two",buy:'[data-a="buy"]',counter:'[data-a="counter"]',report:'[data-a="report"]',refuse:'[data-a="refuse"]'};
 const tgt=k=>k?[...document.querySelectorAll(TT[k]||`.tip [data-f="${k}"]`)].filter(e=>e.getClientRects().length):[];
@@ -657,7 +776,7 @@ const realLabel=()=>{const s=realSave();return s&&(s.day>1||s.ph!="morning")?`Co
 function doNext(){S.qi++;S.look=null;S.anim=true;if(S.qi<S.q.length){arrive(S);snd("bell")}else{S.ph="night";S.cine="Night falls";if(S.day==5)S.nib=true}}
 function startTut(){if(!S.tut)save();const mute=S.ui&&S.ui.mute;S=Object.assign(fresh(),{tut:1,tstep:0,day:5,till:500,ph:"tintro",q:TQ(),qi:0,cine:"Practice day"});S.ui={mute,looked:true};TITLE=false;shown=S.till;lastStep=-1;snd("bell")}
 function endTut(begin){try{localStorage.setItem(TKEY,"1")}catch(e){}const mute=S.ui.mute;S=realSave()||fresh();S.ui=Object.assign(S.ui||{},{mute,book:false});S.anim=true;shown=S.till;TITLE=!begin;if(begin){if(S.ph=="morning")S.cine=`Day ${S.day}`;snd("bell")}}
-const TFREE=["look","book","tab","sound","tnext","tskip","tend","tbegin"];
+const TFREE=["look","book","uniques","tab","sound","tnext","tskip","tend","tbegin"];
 function tutGate(a,b){const st=TS();S.thint="";if(!st||TFREE.includes(a)||(st.free||[]).includes(a)||(st.nx&&a=="next"))return true;
  if(st.w&&st.w.a.includes(a)){if(a!="pick"||!st.w.f||st.w.f.includes(b.dataset.f))return true;S.thint=st.h;S.tshake=1;return false}
  S.thint=st.w?((st.hx&&st.hx[a])||st.h):st.nx?"Tap Next seller when you're ready.":"Read Wirt's note, then tap Next.";S.tshake=1;return false}
@@ -696,11 +815,16 @@ function snd(k){if(S.ui.mute)return;try{AC=AC||new(window.AudioContext||window.w
  else if(k=="tick")tone(1320,0,.07,"sine",.05)}catch(e){}}
 const fxSound=c=>{const d=c&&c.done;if(!d)return;snd("stamp");if(d.act=="nailed"){snd("good");snd("coin")}else if(d.act=="bought"||d.act=="reported")snd("coin");else if(d.act=="fined"||d.tone=="bad")snd("bad")};
 const hl=(c,f)=>{const d=c.done;if(!d||!["nailed","reported","fined"].includes(d.act))return"";return c.v.some(x=>x.c&&x.f.includes(f))?" hit":d.field==f?" miss":""};
-const icon=it=>(base(it.b)||base(it.o)||{}).ic;
+function itemImage(it){
+ const u=uniqueOf(it);
+ if(u)return `img/uniques/${u.id}.webp`;
+ const icon=(base(it.b)||base(it.o))?.ic;
+ return icon?`img/i-${icon}.webp`:"";
+}
 const gearType=it=>{const b=base(it.b)||base(it.o);return b?"Magic "+{Weapon:"weapon",Helm:"helm","Body armor":"armor",Shield:"shield",Jewelry:"jewelry"}[b.g]:"Magic item"};
 function hud(){if(TITLE)return"";const tv=shown==null?S.till:shown;
  const brand = `<img src="img/shop-sigil.svg" alt=""><span>Wirt’s Folly</span>`;
- return `${S.tut ? `<span class="hud-brand">${brand}</span>` : `<button class="hud-brand" data-a="menu" aria-label="Return to the main menu">${brand}</button>`}<div class="rrow"><span class="res">${I("candle")}${S.tut?"<span>Practice</span>":`<span><span class="lg">Day </span>${S.day}<small>/7</small></span><span class="sr"> of 7 days</span>`}</span><span class="res gold-res">${I("coins2")}<span class="tv">${gp(tv)}</span><span class="sr"> in the till</span></span><span class="res seals" title="Citations">${[0,1,2].map(i=>`<img class="${i<S.cit?"":"off"}" src="img/u-seal.webp" alt="">`).join("")}<span class="sr">Citations: ${S.cit} of 3</span></span>${S.nib?`<span class="res" title="Heat">${I("ember")}<span>${S.heat}<small>/8</small></span><span class="sr"> heat</span></span>`:""}${S.streak?`<span class="res hot" title="Streak">${I("blueflame")}<span>${S.streak}</span><span class="sr"> streak</span></span>`:""}<button class="res bookb" data-a="book" aria-label="Open the book: rules, Codex and Ledger">${I("tome")}</button></div>`}
+ return `${S.tut ? `<span class="hud-brand">${brand}</span>` : `<button class="hud-brand" data-a="menu" aria-label="Return to the main menu">${brand}</button>`}<div class="rrow"><span class="res">${I("candle")}${S.tut?"<span>Practice</span>":`<span><span class="lg">Day </span>${S.day}<small>/7</small></span><span class="sr"> of 7 days</span>`}</span><span class="res gold-res">${I("coins2")}<span class="tv">${gp(tv)}</span><span class="sr"> in the till</span></span><span class="res seals" title="Citations">${[0,1,2].map(i=>`<img class="${i<S.cit?"":"off"}" src="img/u-seal.webp" alt="">`).join("")}<span class="sr">Citations: ${S.cit} of 3</span></span>${S.nib?`<span class="res" title="Heat">${I("ember")}<span>${S.heat}<small>/8</small></span><span class="sr"> heat</span></span>`:""}${S.streak?`<span class="res hot" title="Streak">${I("blueflame")}<span>${S.streak}</span><span class="sr"> streak</span></span>`:""}<button class="res bookb" data-a="book" aria-label="Open the rulebook, Codex, uniques and Ledger">${I("tome")}</button></div>`}
 const slip=(c,pk,cl)=>{const t=`<b>Delve license</b><span>Tier ${c.lic.tier}</span><span>Valid to Day ${c.lic.exp}</span>`;return pk?`<button class="slip ${cl} pk" data-a="pick" data-f="lic">${t}</button>`:`<div class="slip ${cl}${hl(c,"lic")}">${t}</div>`};
 function stageParts(){let main=null,cls="",side="",sideCls="",over="",night=false;
  if(TITLE)return{spr:"",over:"",night:false};
@@ -712,23 +836,32 @@ function stageParts(){let main=null,cls="",side="",sideCls="",over="",night=fals
  else if(S.ph=="night"){night=true;const back=S.buys.some(b=>b.route=="back"),intro=S.day==5&&!S.settled;if(intro||back){main={p:"nib",name:"Nib"};cls=S.anim?"in":"";over=`<p class="bubble${S.anim?" in":""}">${intro?"Anything the caravan mustn’t see? Sixty in the hundred, no questions.":"Pleasure, as always."}</p>`}else{main={p:"wirt",name:"Wirt"};over=`<p class="plate"><b>Wirt</b><span>Shopkeeper</span></p>`}}
  else if(S.ph=="end"){main={p:{paid:"wirt",evicted:"sergeant",suspended:"assessor"}[S.end],name:S.end=="paid"?"Wirt":""};cls=S.anim?"in":"";night=S.end!="paid"}
  return{spr:`${main?`<img class="spr ${cls}" src="img/p-${main.p}.webp" alt="${esc(main.name||"")}">`:""}${side?`<img class="spr side ${sideCls}" src="img/p-${side}.webp" alt="The Watch sergeant">`:""}`,over,night}}
-function tip(c,pk){const it=c.it,d=c.done,ic=icon(it),ws=it.w.map((n,i)=>[n,i]),dd=Array.isArray(it.d)?it.d:null,pct=dd?Math.max(0,Math.min(100,Math.round(100*dd[0]/dd[1]))):0,
+function tip(c,pk){const it=c.it,d=c.done,u=uniqueOf(it),src=itemImage(it),ws=it.w.map((n,i)=>[n,i]),dd=Array.isArray(it.d)?it.d:null,pct=dd?Math.max(0,Math.min(100,Math.round(100*dd[0]/dd[1]))):0,
  fb=(f,lab,t,n,x="")=>pk?`<button class="pk${x}" data-a="pick" data-f="${f}">${lab}</button>`:t?`<button class="wd${x}${hl(c,f)}" data-a="look" data-f="${f}" data-t="${t}" data-n="${esc(n)}">${lab}</button>`:`<span class="${hl(c,f).trim()}" data-f="${f}">${lab}</span>`,
  wb=([n,i])=>fb("w"+i,esc(n),"w",n,S.day==1&&S.qi==0&&!S.ui.looked&&i==0?" pulse":"");
- return `<div class="tip${S.anim?" in":""}${pk?" picking":""}">${pk?`<p class="ribbon">Point at the tell</p>`:""}<div class="thead">${ic?`<div class="sock"><img src="img/i-${ic}.webp" alt=""></div>`:""}<div><p class="nm">${[...ws.filter(([n])=>!isSuf(n)).map(wb),fb("b",esc(cap(it.b)),"b",it.b),...ws.filter(([n])=>isSuf(n)).map(wb)].join(" ")}</p><p class="ty">${gearType(it)}</p></div></div><div class="div"></div>${it.l.map(([s,v],i)=>`<p class="ln">${fb("l"+i,line(s,v))}</p>`).join("")}<div class="div"></div>${dd?`<div class="dur">${fb("d",`Durability ${dd[0]}/${dd[1]}`)}<span class="dbar" aria-hidden="true"><i class="${pct<34?"low":pct<67?"mid":""}" style="width:${pct}%"></i></span></div>`:""}<p>${fb("k",`${SEALI}Mark ${mk(it.k)}`,"m",it.k," mk")}</p>${d&&d.stamp?`<span class="stamp ${d.tone=="good"?"s-good":d.tone=="bad"?"s-bad":d.act=="bought"?"s-buy":"s-meh"}${d.shown?"":" in"}" aria-hidden="true">${d.stamp}</span>`:""}</div>`}
-function note(){const L=S.look;let h;if(!L)return `<p class="note">Tap a word or base for Cain’s Codex, or a mark for your Ledger.</p>`;
+ const name=u?fb("u",esc(u.name),"u",u.id):[...ws.filter(([n])=>!isSuf(n)).map(wb),fb("b",esc(cap(it.b)),"b",it.b),...ws.filter(([n])=>isSuf(n)).map(wb)].join(" ");
+ const type=u?`Unique ${fb("b",esc(it.b),"u",u.id)}`:gearType(it);
+ const lines=it.l.map((p,i)=>`<p class="ln">${fb("l"+i,u?esc(p):line(...p))}</p>`).join("");
+ return `<div class="tip${u?" unique":""}${S.anim?" in":""}${pk?" picking":""}">
+  ${pk?`<p class="ribbon">Point at the tell</p>`:""}
+  <div class="thead">${src?`<div class="sock"><img src="${src}" alt=""></div>`:""}<div><p class="nm">${name}</p><p class="ty">${type}</p></div></div>
+  <div class="div"></div><div class="${u&&it.l.length>=4?"power-grid":"power-lines"}">${lines}</div><div class="div"></div>
+  <div class="item-foot">${dd?`<div class="dur">${fb("d",`Durability ${dd[0]}/${dd[1]}`)}<span class="dbar" aria-hidden="true"><i class="${pct<34?"low":pct<67?"mid":""}" style="width:${pct}%"></i></span></div>`:""}
+  <p>${fb("k",`${SEALI}Mark ${mk(it.k)}`,"m",it.k," mk")}</p></div>
+  ${d&&d.stamp?`<span class="stamp ${d.tone=="good"?"s-good":d.tone=="bad"?"s-bad":d.act=="bought"?"s-buy":"s-meh"}${d.shown?"":" in"}" aria-hidden="true">${d.stamp}</span>`:""}</div>`}
+function note(){const L=S.look;let h;if(!L)return `<p class="note">${S.q[S.qi].it.unique?"Tap the gold name for Cain’s record of its powers and appraisal.":"Tap a word or base for Cain’s Codex, or a mark for your Ledger."}</p>`;
  if(L.t=="b"){const b=base(L.n);h=b?`<b>${cap(b.n)}</b>: ${b.g.toLowerCase()}, depth ${b.d}, max durability ${b.m||"none"}, ${b.v}g`:`<b>${esc(cap(L.n))}</b>: <span class="no">not in the Codex</span>`}
  else if(L.t=="w"){const w=word(L.n);h=w?`<b>${w.n}</b>: ${w.suf?"suffix":"prefix"}, ${SN[w.s].toLowerCase()} ${rt(w)}, on ${w.a?w.a.map(g=>GEAR[g]).join(", "):"any gear"}, depth ${w.d}, ${w.v}g`:`<b>${esc(L.n)}</b>: <span class="no">not in the Codex</span>`}
  else{const e=S.ledger.filter(e=>e.k==L.n);h=`<b>Mark ${mk(L.n)}</b>: ${e.length?e.map(e=>`bought ${S.tut?"today":"on Day "+e.day} from ${esc(e.who)}`).join("; "):"not in your Ledger"}`}
  return `<p class="note" role="status">${h}</p>`}
 function actions(c,pk){const d=c.done,err=S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:"";
  if(d)return `<div class="msg ${d.tone||""}" role="status">${esc(d.msg)}</div><button class="btn gold wide" data-a="next">${I("door")}${S.qi+1<S.q.length?"Next seller":"Close the shop"}</button>`;
- if(pk)return `<p class="banner" role="status">Tap the word, line, durability, mark or license that breaks a rule.</p><button class="btn wide" data-a="unpick">${XI}Cancel</button>`;
+ if(pk)return `<p class="banner" role="status">Choose the field that breaks a rule.</p><button class="btn wide" data-a="unpick">${XI}Cancel</button>`;
  if(c.co)return `${err}<div class="two"><button class="btn gold" data-a="deal">${I("purse")}Deal at ${gp(c.co)}</button><button class="btn" data-a="nodeal">${I("glove")}No deal</button></div>`;
  if(S.ctr!=null)return `${err}<div class="haggle"><label for="off">Your offer</label><input id="off" type="range" min="0" max="${c.ask}" step="5" value="${S.ctr}"><output id="offv" for="off">${gp(S.ctr)}</output></div><div class="two"><button class="btn gold" data-a="offer">${I("scales")}Make the offer</button><button class="btn" data-a="cancel">${XI}Cancel</button></div>`;
  return `${err}<div class="acts"><button class="btn gold" data-a="buy">${I("purse")}<span>Buy ${gp(c.ask)}</span></button><button class="btn" data-a="counter">${I("scales")}<span>Haggle</span></button><button class="btn" data-a="refuse">${I("glove")}<span>Refuse</span></button><button class="btn blood" data-a="report">${I("magnifier")}<span>Report</span></button></div>`}
 function shelf(){const back=S.buys.some(b=>b.route=="back"),rk=Math.round(raidRisk(S)*100),n=S.buys.length;
- const rows=S.buys.map((b,i)=>{const c=S.q[b.ci],ic=icon(c.it);return `<div class="irow">${ic?`<div class="sock"><img src="img/i-${ic}.webp" alt=""></div>`:""}<div class="rowt"><b>${esc(iname(c.it))}</b><span>from ${esc(c.name)} for ${gp(b.paid)}</span></div>${S.nib?`<div class="seg" role="group" aria-label="Where it goes"><button class="btn" data-a="route" data-i="${i}" data-r="caravan" aria-pressed="${b.route!="back"}">Caravan</button><button class="btn" data-a="route" data-i="${i}" data-r="back" aria-pressed="${b.route=="back"}">Back room</button></div>`:""}</div>`}).join("")||`<p class="idle">You bought nothing today.</p>`;
+ const rows=S.buys.map((b,i)=>{const c=S.q[b.ci],src=itemImage(c.it);return `<div class="irow${c.it.unique?" unique":""}">${src?`<div class="sock"><img src="${src}" alt=""></div>`:""}<div class="rowt"><b>${esc(iname(c.it))}</b><span>from ${esc(c.name)} for ${gp(b.paid)}</span></div>${S.nib?`<div class="seg" role="group" aria-label="Where it goes"><button class="btn" data-a="route" data-i="${i}" data-r="caravan" aria-pressed="${b.route!="back"}">Caravan</button><button class="btn" data-a="route" data-i="${i}" data-r="back" aria-pressed="${b.route=="back"}">Back room</button></div>`:""}</div>`}).join("")||`<p class="idle">You bought nothing today.</p>`;
  return `<div class="dk nt"><div class="shelf"><h2 class="metal">${S.tut?"Night falls":`Night of Day ${S.day}`}</h2>${S.day==5?`<p class="intro">Nib slips round the side of the stall while Wirt counts the caravan’s coin. From tonight you can send any purchase to the back room instead of the caravan: no audit, but each item adds 2 heat, and the more heat, the likelier a raid.</p>`:`<p class="intro">${n?`${n} item${n==1?"":"s"} on the shelf. `:""}The caravan pays full appraisal for clean goods, and the Assessor checks everything it carries.</p>`}<div class="rows">${rows}</div></div><div class="dk-r">${back?`<div class="gauge">${I("ember")}<span>Raid risk tonight</span><b class="${rk>=45?"tb":rk?"tw":"tg"}">${rk}%</b><span class="meter" aria-hidden="true"><i class="${rk>=45?"hi":rk?"md":"lo"}" style="width:${Math.max(rk,2)}%"></i></span></div>`:""}<button class="btn gold wide" data-a="settle">${I("moon")}Settle the night</button></div></div>`}
 function desk(){if(TITLE)return"";
  if(S.ph=="counter"){const c=S.q[S.qi],pk=S.acc&&!c.done,nt=c.done?"":note();return `<div class="dk"><div class="dk-l">${c.lic?slip(c,pk,"lic-desk"):""}${pk?"":nt}<p class="pin">Today’s caravan order<b>${ORD[S.day][0]}</b><span>+${gp(ORD[S.day][1])} if done</span></p></div><div class="dk-c">${tip(c,pk)}${pk?"":nt}</div><div class="dk-r">${actions(c,pk)}</div></div>`}
@@ -739,11 +872,44 @@ const rev=()=>`<h3>How the day went</h3><div class="scroll"><table class="stack"
 const rankOf=()=>S.end=="suspended"?"Disgraced fence":S.end=="evicted"?"Gutter pawn":S.till>=3000?"Legend of Tristram":S.till>=1800?"Wirt’s right hand":S.till>=700?"Licensed fence":"Back-alley broker";
 const summary=()=>`My week at Wirt’s counter in Tristram: ${rankOf()}, ${gp(S.till)} in the till, ${S.st.caught} crooks caught, best streak ${S.best}.`;
 const resetBtn=(cl="")=>`<button class="btn ${cl}" data-a="reset">${S.sure?"Tap again to start over":"Start a new week"}</button>`;
-function bookOv(){const tab=S.ui.tab||"rules",n=S.tut?6:Math.min(S.day,6),T=[["rules","Rulebook"],["codex","Codex"],["ledger",`Ledger (${S.ledger.length})`]];
+const registerOrder=[...UNIQUE_ITEMS].sort((a,b)=>a.name.replace(/^The /,"").localeCompare(b.name.replace(/^The /,""),"en"));
+const searchKey=s=>s.toLowerCase().replace(/['’]/g,"").trim();
+function filterUniques(){
+ const terms=searchKey(S.ui.uniqueSearch||"").split(/\s+/);
+ let count=0;
+ document.querySelectorAll(".relic-row").forEach(row=>{
+  row.hidden=!terms.every(term=>row.dataset.search.includes(term));
+  if(!row.hidden)count++;
+ });
+ $("#unique-count").textContent=`${count} of ${UNIQUE_ITEMS.length}`;
+ $(".register-empty").hidden=count>0;
+}
+function uniqueRegister(){
+ const u=uniques.get(S.ui.uniqueId);
+ if(u){
+  const wear=u.maxDur===0?"None":u.maxDur<0?"Indestructible":String(u.maxDur);
+  return `<section class="relic-record">
+   <button class="entry-back" data-a="uniques">‹ All unique items</button>
+   <div class="relic-heading"><img src="img/uniques/${u.id}.webp" alt=""><div><h2>${esc(u.name)}</h2><p>Unique ${esc(u.base)}</p></div></div>
+   <h3>Recorded powers</h3><ul>${u.powers.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+   <dl class="relic-values"><div><dt>Wirt’s appraisal</dt><dd>${gp(uniquePrice(u))}</dd></div><div><dt>License tier</dt><dd>${uniqueTier(u)}</dd></div><div><dt>Max durability</dt><dd>${wear}</dd></div></dl>
+   ${u.quest?`<p class="relic-history">Quest in Diablo I · ${esc(u.quest)}</p>`:""}${u.note?`<p class="relic-history">${esc(u.note)}</p>`:""}
+  </section>`;
+ }
+ const rows=registerOrder.map(item=>{
+  const terms=searchKey([item.name,item.base,item.family,item.quest||"",item.id==="helm-of-spirits"?"Helm of Sprits":""].join(" "));
+  return `<button class="relic-row" data-a="uniques" data-n="${item.id}" data-search="${esc(terms)}"><img loading="lazy" src="img/uniques/${item.id}.webp" alt=""><span><strong>${esc(item.name)}</strong><small>${esc(item.base)}</small></span></button>`;
+ });
+ return `<section><div class="register-head"><h2>Cain’s Book of Uniques</h2><p>Compare a seller’s inscriptions with the powers recorded here.</p></div>
+  <div class="register-tools"><label class="sr" for="unique-search">Search unique items by name or type</label><input id="unique-search" type="search" placeholder="Search by name or type" value="${esc(S.ui.uniqueSearch||"")}"><output id="unique-count" for="unique-search" aria-live="polite"></output></div>
+  <div class="relic-list">${rows.join("")}</div><p class="register-empty" hidden>No unique items match your search.</p></section>`;
+}
+function bookOv(){const tab=S.ui.tab||"rules",n=S.tut?6:Math.min(S.day,6),T=[["rules","Rulebook"],["codex","Codex"],["uniques","Uniques"],["ledger",`Ledger (${S.ledger.length})`]];
  const body=tab=="rules"?`<ol class="rules">${RULES.slice(0,n).map(([t,d],i)=>`<li${i==S.day-1&&!S.tut?' class="new"':""}><b>${t}.</b> ${d}</li>`).join("")}</ol><p>Forged, copied or stolen: report it and point at the tell. Name it right for the full bounty (60g, or 100g for stolen goods); each one in a row raises it, ×1.5, ×2, up to ×3. Point wrong and you get half. Report an honest seller and the Watch fines you 100g.</p>`
  :tab=="codex"?`<h3>Cain’s Codex</h3><p class="codex-note">Depths 1–4 lie in the cathedral, 5–8 in the catacombs, and 9–12 in the caves.</p><div class="scroll"><table><thead><tr><th>Base</th><th>Gear</th><th>Depth</th><th>Max durability</th><th>Value</th></tr></thead><tbody>${B.map(b=>`<tr><td>${b.n}</td><td>${b.g}</td><td class="n">${b.d}</td><td class="n">${b.m||"none"}</td><td class="n">${b.v}g</td></tr>`).join("")}</tbody></table></div><div class="scroll"><table><thead><tr><th>Word</th><th>Effect</th><th>Range</th><th>Allowed on</th><th>Depth</th><th>Value</th></tr></thead><tbody>${W.map(w=>`<tr><td>${w.n}</td><td>${SN[w.s]}</td><td class="n">${rt(w)}</td><td>${w.a?w.a.map(g=>GEAR[g]).join(", "):"any gear"}</td><td class="n">${w.d}</td><td class="n">${w.v}g</td></tr>`).join("")}</tbody></table></div>`
- :S.ledger.length?`<ul class="led">${S.ledger.map(e=>{const ic=icon(e.it);return `<li>${ic?`<img src="img/i-${ic}.webp" alt="">`:""}<span><b>${esc(iname(e.it))}</b><br>Mark ${mk(e.k)}, Day ${e.day}, from ${esc(e.who)}</span></li>`}).join("")}</ul>`:`<p>Every mark you buy is listed here.</p>`;
- return `<article class="panel paper book" role="dialog" aria-modal="true" aria-label="The book"><div class="bhead"><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-a="tab" data-k="${k}" aria-selected="${tab==k}">${l}</button>`).join("")}</div><button class="xbtn" data-a="book" aria-label="Close the book">${XI}</button></div>${body}<div class="bfoot"><button class="btn" data-a="sound">${S.ui.mute?"Sound: off":"Sound: on"}</button>${S.tut||TITLE?"":`<button class="btn" data-a="tlearn">Replay the tutorial</button><button class="btn" data-a="menu">Main menu</button>${resetBtn()}`}</div></article>`}
+ :tab=="uniques"?uniqueRegister()
+ :S.ledger.length?`<ul class="led">${S.ledger.map(e=>{const src=itemImage(e.it);return `<li>${src?`<img src="${src}" alt="">`:""}<span>${e.it.unique?`<button class="ink-link" data-a="uniques" data-n="${esc(e.it.unique)}">${esc(iname(e.it))}</button>`:`<b>${esc(iname(e.it))}</b>`}<br>Mark ${mk(e.k)}, Day ${e.day}, from ${esc(e.who)}</span></li>`}).join("")}</ul>`:`<p>Every mark you buy is listed here.</p>`;
+ return `<article class="panel paper book" role="dialog" aria-modal="true" aria-label="The book"><div class="bhead"><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" data-a="tab" data-k="${k}" aria-label="${l}" aria-selected="${tab==k}">${k==="rules"||k==="ledger"?`<span class="tab-wide">${l}</span><span class="tab-short">${k==="rules"?"Rules":"Ledger"}</span>`:l}</button>`).join("")}</div><button class="xbtn" data-a="book" aria-label="Close the book">${XI}</button></div>${body}<div class="bfoot"><button class="btn" data-a="sound">${S.ui.mute?"Sound: off":"Sound: on"}</button>${S.tut||TITLE?"":`<button class="btn" data-a="tlearn">Replay the tutorial</button><button class="btn" data-a="menu">Main menu</button>${resetBtn()}`}</div></article>`}
 const menuGlyph = {
   book: '<path d="M12 6c-3-2-6-2-9-2v14c3 0 6 0 9 2 3-2 6-2 9-2V4c-3 0-6 0-9 2Zm0 0v14"/>',
   sound: '<path d="M3 9h4l5-4v14l-5-4H3zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>',
@@ -764,7 +930,8 @@ function titleScreen(){
   <div class="title-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="title-top">
     <div class="place-mark"><img src="img/shop-sigil.svg" alt=""><span>Tristram</span><span class="province">Khanduras</span></div>
-    <button class="audio-control" data-a="sound" aria-pressed="${!S.ui.mute}" aria-label="Game sound">${glyph(S.ui.mute ? "muted" : "sound")}<span>Sound ${S.ui.mute ? "off" : "on"}</span></button>
+    <div class="title-tools"><button class="guide-control" data-a="uniques">${glyph("book")}<span>Unique items</span></button>
+    <button class="audio-control" data-a="sound" aria-pressed="${!S.ui.mute}" aria-label="Game sound">${glyph(S.ui.mute ? "muted" : "sound")}<span>Sound ${S.ui.mute ? "off" : "on"}</span></button></div>
   </div>
   <div class="menu-scene">
     <main class="titlecard" aria-label="Main menu">
@@ -800,6 +967,7 @@ function count(){cancelAnimationFrame(raf);const from=shown==null?S.till:shown,t
 function draw(){const G=$("#game"),fk=fkey(document.activeElement);G.classList.toggle("t",TITLE);$("#hud").innerHTML=hud();const sp=stageParts();$("#spr").innerHTML=sp.spr;$("#sto").innerHTML=sp.over;$("#stage").classList.toggle("night",sp.night);$("#desk").innerHTML=desk();
  const [kind,html]=overlay(), O=$("#ov"), changed=kind!=lastOv, closedBook=lastOv=="book";
  O.innerHTML=html;O.className=kind?"ov-"+kind+(changed?" anim":""):"";lastOv=kind;
+ if($("#unique-search"))filterUniques();
  for(const id of ["#hud","#stage","#desk"])$(id).inert=Boolean(kind);
  const reduce=still(),g=$(".gold-res");
  for(const v of S.fx){if(g){const s=document.createElement("span");s.className="fxt "+(v>0?"up":"dn");s.textContent=(v>0?"+":"−")+gp(Math.abs(v));g.appendChild(s)}if(!reduce)burst(v)}
@@ -808,9 +976,12 @@ function draw(){const G=$("#game"),fk=fkey(document.activeElement);G.classList.t
  if(KB){
   let focus;
   if(!changed && fk)focus=[...document.querySelectorAll("[data-a]")].find(e=>fkey(e)==fk&&e.offsetParent);
+  else if(closedBook)focus=[...document.querySelectorAll("[data-a]")].find(e=>fkey(e)===bookReturnKey&&e.offsetParent);
   else if(kind=="title")focus=O.querySelector(closedBook ? ".guide-control" : ".tbtns button");
   else if(kind)focus=O.querySelector("[data-a]");
   else focus=$(closedBook ? ".bookb" : "#desk [data-a]");
+  if(!focus&&kind==="book")focus=O.querySelector(".entry-back, #unique-search, [aria-selected=true]");
+  if(!focus&&closedBook)focus=$(TITLE?".title-foot .guide-control":".bookb");
   focus?.focus({preventScroll:true});
  }
  if(!TITLE)count();
@@ -818,9 +989,14 @@ function draw(){const G=$("#game"),fk=fkey(document.activeElement);G.classList.t
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!S)return;const a=b.dataset.a,c=S.q[S.qi];if(a!="reset")S.sure=false;
  if(S.tut&&!TITLE&&!tutGate(a,b))return draw();
  if(a=="copy"){try{navigator.clipboard.writeText(summary()).then(()=>{S.copied=true;draw()},()=>{})}catch(err){}return}
- if(a=="look"){S.look={t:b.dataset.t,n:b.dataset.n};S.ui.looked=true}
- else if(a=="tab")S.ui.tab=b.dataset.k;
- else if(a=="book")S.ui.book=!S.ui.book;
+ if(a=="uniques"||(a=="look"&&b.dataset.t==="u")){
+  if(!S.ui.book)bookReturnKey=fkey(b);
+  if(!S.ui.book||S.ui.tab!=="uniques")S.ui.uniqueSearch="";
+  S.ui.book=true;S.ui.tab="uniques";S.ui.uniqueId=b.dataset.n||"";S.ui.looked=true;
+ }
+ else if(a=="look"){S.look={t:b.dataset.t,n:b.dataset.n};S.ui.looked=true}
+ else if(a=="tab"){S.ui.tab=b.dataset.k;S.ui.uniqueId="";S.ui.uniqueSearch=""}
+ else if(a=="book"){if(!S.ui.book){bookReturnKey=fkey(b);if(TITLE)S.ui.tab="rules"}S.ui.book=!S.ui.book}
  else if(a=="sound"){S.ui.mute=!S.ui.mute;if(!S.ui.mute)snd("bell")}
  else if(a=="menu"){TITLE=true;S.ui.book=false}
  else if(a=="tlearn")startTut();
@@ -844,18 +1020,19 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  else if(a=="reset")S.sure=true;
  if(S.tut&&!TITLE)tutStep(a,b);
  draw()});
-document.addEventListener("input",e=>{if(e.target.id=="off"){S.ctr=+e.target.value;$("#offv").textContent=gp(S.ctr)}});
+document.addEventListener("input",e=>{if(e.target.id=="unique-search"){S.ui.uniqueSearch=e.target.value;filterUniques()}
+ else if(e.target.id=="off"){S.ctr=+e.target.value;$("#offv").textContent=gp(S.ctr)}});
 document.addEventListener("keydown",e=>{
  KB=true;
  if(!S||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
  if(e.key=="Escape"&&S.ui.book){S.ui.book=false;draw()}
  else if(e.key.toLowerCase()=="b"&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){
-  e.preventDefault();S.ui.book=!S.ui.book;draw();
+  e.preventDefault();if(!S.ui.book)bookReturnKey=fkey(e.target);S.ui.book=!S.ui.book;draw();
  }
 },true);
 document.addEventListener("pointerdown",()=>{KB=false},true);
 $("#dust").innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${(6+i*37%88).toFixed(1)}%;top:${(12+i*53%70).toFixed(1)}%;animation-delay:-${(i*.7).toFixed(1)}s;animation-duration:${7+i%5}s"></i>`).join("");
-function start(d){let s=d&&d.v==2?d:null;if(s)TITLE=false;else s=realSave();S=s||fresh();S.ui=S.ui||{};S.ui.book=false;S.anim=true;shown=S.till;draw()}
+function start(d){let s=d&&d.v==2?d:null;if(s)TITLE=false;else s=realSave();S=s||fresh();if(s&&!s.tut&&s.ph==="morning"&&s.qi===0)stockUnique(s.q,s.day,s.seed);S.ui=S.ui||{};S.ui.book=false;S.anim=true;shown=S.till;draw()}
 addEventListener("resize",()=>{if(S&&S.tut)place()});
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

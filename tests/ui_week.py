@@ -49,6 +49,8 @@ with sync_playwright() as p:
         print(tag, "counter desk scroll/client:", desk_fit(pg))
         click(pg, "[data-a=look]", wait=150)
         pg.screenshot(path=f"{out}/{tag}-2b-look.png")
+        if pg.locator(".relic-record:visible").count():
+            click(pg, ".xbtn")
         click(pg, "[data-a=report]", wait=200)
         pg.screenshot(path=f"{out}/{tag}-3-pick.png")
         click(pg, "[data-a=pick]", wait=450)

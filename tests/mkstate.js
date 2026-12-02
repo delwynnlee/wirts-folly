@@ -1,9 +1,7 @@
 // Plays a week with a perfect bot up to the morning of a given day and prints the saved state as JSON.
 // node tests/mkstate.js [index.html] [day] [seed]
-const fs = require("fs");
-const src = fs.readFileSync(process.argv[2] || require("path").join(__dirname, "..", "index.html"), "utf8");
 const day = +process.argv[3] || 5, seed = +process.argv[4] || 777;
-const eng = src.split("/*ENGINE*/")[1].split("/*END*/")[0];
+const eng = require("./engine-source")(process.argv[2]);
 const E = {};
 new Function("E", eng + ";Object.assign(E,{act,settle,arrive,morning,appr,queue,TAKE});")(E);
 const S = {v: 2, seed, day: 1, ph: "morning", till: 300, cit: 0, heat: 0, nib: false, ledger: [], q: E.queue(1, seed, []), qi: 0, buys: [], night: null, news: "", settled: false,
